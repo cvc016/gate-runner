@@ -34,7 +34,7 @@ function spark(x,z,h,col,n,spd){
   const c=col||[1,0.55,0.12]; n=Math.min(n||6, qn()===1?4:qn()===2?7:n||6);
   for(let i=0;i<n && SPARKS.length<MAXSP;i++){
     const a=Math.random()*6.283, v=(spd||1)*(0.45+Math.random());
-    SPARKS.push({x,z,h:h||0.35,vx:Math.cos(a)*v*0.22,vz:Math.sin(a)*v*2.2,vh:1.4+Math.random()*2.6,life:0.26+Math.random()*0.24,max:0.5,col:c,sz:2.4+Math.random()*2.8});
+    SPARKS.push({x,z,h:h||0.35,vx:Math.cos(a)*v*0.34,vz:Math.sin(a)*v*2.8,vh:1.8+Math.random()*3.0,life:0.28+Math.random()*0.26,max:0.54,col:c,sz:1.4+Math.random()*1.8});
   }
 }
 
@@ -59,30 +59,30 @@ function hitBurst(kind,x,z,evo){
   const key=kind+'|'+x.toFixed(2)+'|'+z.toFixed(2);
   const now=clock; if(lastHit[key]!=null && now-lastHit[key]<0.05) return; lastHit[key]=now;
   if(kind==='fireball'){
-    push({ty:T.fire,x,z,h:0.46,t:0,dur:0.78,seed:Math.random()*50,pow:evo?1.12:1,r:108,col:[1,0.4,0.04],impact:1});
-    spark(x,z,0.42,[1,0.52,0.08],16,2.4);
+    push({ty:T.fire,x,z,h:0.46,t:0,dur:0.74,seed:Math.random()*50,pow:evo?1.04:1,r:72,col:[1,0.42,0.04],impact:1});
+    spark(x,z,0.46,[1,0.58,0.1],16,2.6);
   } else if(kind==='lightning'){
-    push({ty:T.bolt,x,z,h:0.42,t:0,dur:0.38,seed:Math.random()*50,pow:1,r:64,col:[0.55,0.92,1]});
-    spark(x,z,0.4,[0.72,0.94,1],16,1.8);
+    push({ty:T.bolt,x,z,h:0.42,t:0,dur:0.34,seed:Math.random()*50,pow:1,r:46,col:[0.55,0.92,1]});
+    spark(x,z,0.4,[0.55,0.9,1],12,2.6);
   } else if(kind==='arcane'){
-    push({ty:T.arcane,x,z,h:0.46,t:0,dur:0.92,seed:Math.random()*50,pow:evo?1.1:1,r:96,col:[0.72,0.16,0.98]});
-    spark(x,z,0.42,[0.9,0.38,1],18,1.6);
+    push({ty:T.arcane,x,z,h:0.44,t:0,dur:0.88,seed:Math.random()*50,pow:evo?1.05:1,r:86,col:[0.72,0.1,0.95]});
+    spark(x,z,0.42,[0.92,0.42,1],16,1.7);
   } else {
     push({ty:T.hit,x,z,h:0.32,t:0,dur:0.28,seed:Math.random()*20,pow:1,r:42,col:[1,0.82,0.4]});
   }
 }
 function deathBurst(x,z,col,big){
   if(!can()) return;
-  push({ty:T.death,x,z,h:0.34,t:0,dur:0.46,seed:Math.random()*30,pow:big?1.08:1,r:big?72:60,col:[1,0.42,0.06]});
-  spark(x,z,0.3,[1,0.62,0.14], big?14:9, 1.55);
+  push({ty:T.death,x,z,h:0.4,t:0,dur:0.46,seed:Math.random()*30,pow:big?1.08:1,r:big?62:54,col:[1,0.5,0.06]});
+  spark(x,z,0.36,[1,0.7,0.18], big?12:8, 2.0);
 }
 function bossImpact(kind){
   if(!can()) return;
   const G=getG&&getG();
   const z=G&&G.lv&&G.lv.boss?G.lv.boss.z:((G&&G.z)||0)+12;
   const warm=kind==='ult'?[1,0.32,0.16]:[1,0.5,0.12];
-  push({ty:T.boss,x:0,z,h:0.62,t:0,dur:kind==='death'?1.12:0.66,seed:Math.random()*20,pow:kind==='death'?1.08:1,r:kind==='death'?176:136,col:warm,ca:1});
-  spark(0,z,0.72,[1,0.5,0.08],22,3.0);
+  push({ty:T.boss,x:0,z,h:0.62,t:0,dur:kind==='death'?1.08:0.64,seed:Math.random()*20,pow:kind==='death'?1.06:1,r:kind==='death'?172:124,col:warm,ca:1});
+  spark(0,z,0.78,[1,0.58,0.12],22,3.6);
   impactFlash(kind==='ult'?'#ff7048':'#ffb060', 0.14, 0.16);
 }
 function shieldBurst(x,z){
@@ -93,7 +93,7 @@ function ultBurst(kind){
   if(!can()) return;
   const G=getG&&getG();
   const col=kind==='meteor'?[1,0.42,0.12]:kind==='storm'?[0.42,0.82,1]:kind==='blizzard'?[0.62,0.9,1]:[1,0.78,0.28];
-  push({ty:T.ult,x:(G&&G.x)||0,z:((G&&G.z)||0)+10,h:0.06,t:0,dur:0.98,seed:Math.random()*10,pow:1.08,r:270,col,ca:1});
+  push({ty:T.ult,x:(G&&G.x)||0,z:((G&&G.z)||0)+10,h:0.05,t:0,dur:0.98,seed:Math.random()*10,pow:1.06,r:252,col,ca:1});
   impactFlash(kind==='storm'?'#7ec8ff':kind==='meteor'?'#ffb060':'#ffe08a', 0.12, 0.16);
 }
 function impactFlash(col,a,dur){
@@ -214,9 +214,9 @@ vec3 heatedRock(float heat, float seed){
   // 改編 starfire heatedRock／fireColor：熱噪聲推高飽和，峰值停在琥珀／金，不爬到近白。
   float thermal=noise(vec2(heat*6.0+seed, heat*3.1-seed));
   float hot=clamp(heat*(0.55+0.45*thermal), 0.0, 1.0);
-  vec3 red=mix(vec3(0.42,0.012,0.003), vec3(1.0,0.18,0.004), smoothstep(0.08,0.46,hot));
-  vec3 org=mix(red, vec3(1.0,0.42,0.02), smoothstep(0.42,0.78,hot));
-  return mix(org, vec3(1.0,0.78,0.08), smoothstep(0.74,1.0,hot));
+  vec3 red=mix(vec3(0.42,0.012,0.003), vec3(1.0,0.18,0.004), smoothstep(0.08,0.42,hot));
+  vec3 org=mix(red, vec3(1.0,0.46,0.02), smoothstep(0.38,0.68,hot));
+  return mix(org, vec3(1.0,0.82,0.08), smoothstep(0.64,0.96,hot));
 }
 vec3 flameColor(float heat){ return heatedRock(heat, 0.0); }
 vec3 aces(vec3 x){
@@ -233,275 +233,331 @@ float sdBox(vec2 p, vec2 b){
 }
 float seedSafe(float v){ return v; }
 
-float tongue(vec2 q, float seed, float t, float xoff, float tall){
-  vec2 u=q-vec2(xoff, 0.0);
-  float n=noise(vec2(u.x*5.4+seed, u.y*3.1-t*2.05));
-  float n2=noise(vec2(u.x*11.0+seed*1.7, u.y*6.2-t*2.8));
-  u.x+=(n-0.5)*0.34+(n2-0.5)*0.08;
-  float rise=u.y;
-  float taper=mix(0.145, 0.012, smoothstep(-0.06, tall, rise));
-  taper*=0.62+0.7*n;
-  float body=smoothstep(taper, taper-0.038, abs(u.x));
-  body*=smoothstep(-0.18, 0.04, rise)*smoothstep(tall+0.08, tall*0.38, rise);
-  float tear=smoothstep(0.22, 0.7, n*0.72+n2*0.28+0.08*sin(rise*11.0+seed));
-  return body*tear;
+float flameTongue(vec2 q, float seed, float t, float xoff, float tall, float wide){
+  // 改編 flameMagicBolt 舌焰：軸向收尖、FBM 撕邊，邊緣保持半透明。
+  float h=q.y/max(tall,0.001);
+  if(h<-0.08 || h>1.18) return 0.0;
+  float n=fbm(vec2((q.x-xoff)*5.6+seed, q.y*3.4-t*1.85));
+  float fine=noise(vec2((q.x-xoff)*12.0+seed*1.7, q.y*6.4-t*2.3));
+  float width=wide*(1.0-pow(clamp(h,0.0,1.0), 1.28))*(0.55+0.55*n+0.2*fine);
+  float sway=(n-0.5)*wide*0.7+(fine-0.5)*wide*0.28;
+  float across=abs(q.x-xoff+sway);
+  float edge=1.0-smoothstep(width*0.12, width*1.05, across);
+  float root=smoothstep(-0.06, 0.08, h);
+  float tip=1.0-smoothstep(0.42, 1.05, h);
+  float tear=smoothstep(0.22, 0.7, n*0.72+fine*0.38);
+  return edge*root*tip*mix(0.35, 1.0, tear);
 }
 
 vec4 fireball(vec2 p, float rad, float age, float seed, float fade, float fly){
+  // 改編 flameMagicBolt：Cartesian domain-warp FBM 撕邊，核心停在琥珀金，殭屍剪影可讀。
   vec2 q=vec2(p.x, -p.y)/max(rad,1.0);
-  float t=uTime*1.55+seed;
-  // 改編 flameMagicBolt：純 Cartesian domain-warp FBM，再用 flame erosion 撕開輪廓。
-  float n1=fbm(q*vec2(2.15,1.75)+vec2(seed, -t*1.25));
-  float n2=fbm((q+vec2(n1-0.5, n1-0.42)*0.72)*vec2(3.6,2.8)+vec2(seed*0.7, -t*1.85));
-  vec2 w=q;
-  w.x+=(n1-0.5)*0.7;
-  w.y+=(n2-0.5)*0.22;
-  float tall=fly>0.5?0.95:1.48;
-  vec2 uv=vec2(clamp(w.x*0.78+0.5, 0.0, 1.0), clamp((w.y+0.1)/tall, 0.0, 1.0));
-  vec3 er=flameErosion(uv, t, seed);
-  float rise=smoothstep(-0.18, 0.04, w.y)*smoothstep(tall+0.16, tall*0.18, w.y);
-  float lateral=smoothstep(0.7, 0.16, abs(w.x)+(n2-0.5)*0.18);
-  float body=er.x*rise*lateral;
-  float heatField=n2*0.58+n1*0.42;
-  float wisps=smoothstep(0.4, 0.88, heatField)*rise*smoothstep(1.05, 0.12, length(w*vec2(1.05,0.58)))*(1.0-body*0.35);
-  wisps*=smoothstep(0.22, 0.7, er.z+heatField*0.35);
-  float coreR=fly>0.5?0.18:0.28;
-  float core=smoothstep(coreR, 0.0, length(w*vec2(1.15,1.35)+vec2(0.0,-0.03)));
-  float heat=clamp(core*1.22+body*(0.34+0.66*er.y)+wisps*0.58, 0.0, 1.0);
+  float t=uTime*1.9+seed;
+  vec2 warp=vec2(
+    fbm(q*2.1+vec2(seed, -t*0.72)),
+    fbm(q*2.1+vec2(seed+5.2, t*0.46))
+  )-0.5;
+  vec2 w=q+warp*(fly>0.5?0.34:0.62);
+  float tall=fly>0.5?1.12:1.78;
+  float wide=fly>0.5?0.16:0.175;
+  float wispN=fbm((w+warp*0.7)*2.55+vec2(seed*0.2, -t*0.9));
+  float fine=fbm(w*5.1+vec2(seed, -t*1.45));
+  float radial=length(vec2(w.x*1.18, (w.y-0.12)*0.7));
+  float mask=(1.0-smoothstep(0.12, 0.98, radial+(wispN-0.46)*0.62));
+  float erode=smoothstep(0.22+age*0.28, 0.62+age*0.18, wispN+(1.0-radial)*0.28);
+  float plume=mask*erode*smoothstep(-0.08, 0.06, w.y)*smoothstep(tall+0.1, 0.16, w.y);
+  float flame=0.0;
+  flame=max(flame, flameTongue(w, seed, t, -0.1, tall*0.98, wide));
+  flame=max(flame, flameTongue(w, seed+2.4, t, 0.02, tall, wide*1.08));
+  flame=max(flame, flameTongue(w, seed+4.8, t, 0.16, tall*0.82, wide*0.86));
+  if(fly<0.5){
+    flame=max(flame, flameTongue(w, seed+7.1, t, -0.24, tall*0.64, wide*0.72));
+    flame=max(flame, flameTongue(w, seed+9.0, t, 0.26, tall*0.56, wide*0.66));
+  }
+  float body=max(plume*0.55, flame);
+  body*=1.0-smoothstep(0.22, 0.98, age)*0.35;
+  float coreR=fly>0.5?0.12:0.18;
+  float core=smoothstep(coreR, 0.0, length((w-vec2(0.0,0.02))*vec2(1.25,1.35)));
+  float heat=clamp(core*1.45+body*(0.62+0.38*wispN)+fine*body*0.18, 0.0, 1.0);
   vec3 col=heatedRock(heat, seed);
-  col=mix(vec3(0.55,0.05,0.01), col, smoothstep(0.0, 0.1, body+wisps+core));
-  col=mix(col, vec3(1.0,0.74,0.12), core*0.58);
+  col=mix(col, vec3(1.0,0.9,0.22), core*0.92);
+  col=mix(vec3(1.0,0.28,0.02), col, smoothstep(0.04, 0.2, heat));
   float sparks=0.0;
-  for(int i=0;i<14;i++){
+  int sc=fly>0.5?7:16;
+  for(int i=0;i<16;i++){
+    if(i>=sc) break;
     float fi=float(i);
     float sa=seed+fi*0.41+age*8.4;
-    float dist=rad*(0.12+age*(fly>0.5?0.36:0.92))*(0.2+0.8*hash(vec2(fi,seed)));
-    vec2 sp=vec2(cos(sa)*1.25, -abs(sin(sa))*1.5-0.04)*dist;
-    float sz=rad*(0.018+0.02*hash(vec2(fi,seed+3.0)));
-    sparks+=smoothstep(sz, 0.0, length(p-sp));
+    float dist=(0.12+age*(fly>0.5?0.32:0.78))*(0.25+0.75*hash(vec2(fi,seed)));
+    vec2 sp=vec2(cos(sa)*1.15, abs(sin(sa))*1.35+0.08)*dist;
+    float sz=0.022+0.018*hash(vec2(fi,seed+2.0));
+    sparks+=smoothstep(sz, 0.0, length(w-sp));
   }
-  col=mix(col, vec3(1.0,0.52,0.05), clamp(sparks,0.0,1.0));
-  float ring=0.0;
+  col=mix(col, vec3(1.0,0.76,0.14), clamp(sparks,0.0,1.0));
+  float scorch=0.0;
   if(fly<0.5){
-    float rr=length(vec2(p.x, p.y*1.9));
-    ring=1.0-smoothstep(0.0, rad*0.026, abs(rr-rad*(0.18+age*0.64)));
+    float rr=length(vec2(q.x, q.y*2.5));
+    float crack=1.0-abs(fbm(q*6.4+seed)*2.0-1.0);
+    scorch=smoothstep(0.32, 0.04, rr)*(1.0-age*0.45)*(0.08+0.12*pow(crack, 3.0));
   }
-  float glow=exp(-length(w)*2.05)*0.34*(0.42+body);
-  float a=(body*1.12+wisps*0.78+core*1.02+sparks*1.0+ring*0.62+glow)*fade;
-  if(fly>0.5) a*=0.94;
-  return vec4(col, clamp(a,0.0,0.92));
+  float glow=exp(-length(w)*3.4)*0.28*(body+core);
+  // 舌焰為主、團塊為輔，命中點仍看得到敵人輪廓。
+  float a=(body*smoothstep(0.08, 0.28, heat)*1.05+plume*0.08+core*1.2+sparks*1.15+scorch*0.22+glow)*fade;
+  if(fly>0.5) a*=0.9;
+  col=mix(col, vec3(0.28,0.06,0.01), scorch*0.55);
+  return vec4(col, clamp(a,0.0,0.84));
 }
 
 vec4 shock(vec2 p, float rad, float age, float fade, vec3 tint, float thick){
   float r=length(p);
   float ringR=rad*(0.18+age*1.02);
   float d=sdRing(r, ringR, thick*(1.0-age*0.4));
-  float ring=1.0-smoothstep(0.0, thick*1.6, max(d,0.0));
-  float glow=exp(-max(d,0.0)*0.12)*0.28;
-  return vec4(tint, clamp((ring*0.88+glow)*fade, 0.0, 0.7));
+  float ring=1.0-smoothstep(0.0, thick*1.4, max(d,0.0));
+  float glow=exp(-max(d,0.0)*0.16)*0.18;
+  return vec4(tint, clamp((ring*0.8+glow)*fade, 0.0, 0.62));
 }
 
 vec4 boltHit(vec2 p, float rad, float age, float seed, float fade){
   float r=length(p);
   float rr=r/max(rad,1.0);
-  float core=smoothstep(0.2, 0.0, rr);
+  float core=smoothstep(0.045, 0.0, rr)*(1.0-age*0.45);
   float ang=atan(p.y,p.x);
   float jag=0.0;
-  for(int i=0;i<10;i++){
+  for(int i=0;i<8;i++){
     float fi=float(i);
-    float a=seed+fi*0.628+uTime*13.0;
+    float a=seed+fi*0.78+uTime*16.0;
     float beam=abs(sin(ang-a));
-    float jagN=noise(vec2(ang*4.2+fi, rr*9.0-uTime*7.0));
-    float kink=smoothstep(0.055, 0.0, beam+ (jagN-0.5)*0.08);
-    jag+=kink*smoothstep(1.12, 0.04, rr)*(0.4+0.6*jagN)*(1.0-age*0.7);
+    float jagN=noise(vec2(ang*8.0+fi, rr*18.0-uTime*12.0));
+    float kink=smoothstep(0.028, 0.0, beam+(jagN-0.5)*0.05);
+    jag+=kink*smoothstep(0.92, 0.04, rr)*(0.4+0.6*jagN)*(1.0-age*0.7);
   }
-  float glow=exp(-rr*2.6)*0.62;
-  float aura=exp(-rr*1.7)*0.18;
-  vec3 col=mix(vec3(0.34,0.12,1.0), vec3(0.18,0.9,1.0), glow+core);
-  col=mix(col, vec3(0.9,0.99,1.0), core*0.82);
-  float ring=1.0-smoothstep(0.0, 0.034, abs(rr-(0.14+age*0.78)));
+  float glow=exp(-rr*11.0)*0.2;
+  float aura=exp(-rr*6.2)*0.08;
+  vec3 col=mix(vec3(0.38,0.12,0.95), vec3(0.18,0.9,1.0), glow+core*0.4+jag*0.3);
+  col=mix(col, vec3(0.86,0.97,1.0), core*0.8);
   float sparks=0.0;
-  for(int i=0;i<16;i++){
+  for(int i=0;i<14;i++){
     float fi=float(i);
-    float sa=seed+fi*0.393+age*9.0;
-    vec2 sp=vec2(cos(sa), sin(sa))*rad*(0.12+age*0.78)*(0.55+0.45*hash(vec2(fi,seed)));
-    sparks+=smoothstep(rad*0.034, 0.0, length(p-sp));
+    float sa=seed+fi*0.46+age*13.0;
+    vec2 sp=vec2(cos(sa), sin(sa))*rad*(0.12+age*0.7)*(0.35+0.65*hash(vec2(fi,seed)));
+    sparks+=smoothstep(rad*0.02, 0.0, length(p-sp));
   }
-  float a=(core*0.95+jag*0.9+glow*0.36+aura+ring*0.7+sparks*0.95)*fade;
-  return vec4(col, clamp(a,0.0,0.9));
+  float a=(core*0.82+jag*0.78+glow*0.28+aura+sparks*1.05)*fade;
+  return vec4(col, clamp(a,0.0,0.8));
 }
 
 vec4 arcane(vec2 p, float rad, float age, float seed, float fade, float fly){
-  vec2 q=vec2(p.x, p.y*1.12);
-  float r=length(q);
-  float ang=atan(q.y,q.x);
-  float rr=r/max(rad,1.0);
-  float spin=uTime*(fly>0.5?4.6:3.6)+seed;
-  float plasma=fbm(vec2(ang*2.4+spin, rr*4.6-age*1.4-uTime*0.8));
-  float plasma2=noise(vec2(ang*5.0-spin*0.7, rr*8.0+uTime));
-  float ribbon=0.0;
-  for(int i=0;i<4;i++){
-    float fi=float(i);
-    float target=spin+fi*1.5708+rr*(6.4+fi*0.4);
-    float da=abs(atan(sin(ang-target), cos(ang-target)));
-    float arm=smoothstep(0.2, 0.018, da)*smoothstep(1.02, 0.06, rr)*(0.42+0.58*plasma);
-    ribbon+=arm;
-  }
-  ribbon=clamp(ribbon, 0.0, 1.0);
-  float tendril=smoothstep(0.48, 0.9, plasma)*smoothstep(0.96, 0.1, rr)*(0.4+0.6*plasma2);
-  float vortex=smoothstep(0.78, 0.16, rr)*plasma*0.34;
-  float ring=1.0-smoothstep(0.0, 0.018, abs(rr-(0.62+age*(fly>0.5?0.04:0.14))));
-  float ring2=1.0-smoothstep(0.0, 0.014, abs(rr-(0.36+0.02*sin(spin))));
+  vec2 q=p/max(rad,1.0);
+  float spin=uTime*(fly>0.5?5.2:3.6)+seed;
+  vec2 warp=vec2(fbm(q*2.4+vec2(seed, spin*0.2)), fbm(q*2.4+vec2(seed+3.4, -spin*0.16)))-0.5;
+  vec2 w=q+warp*0.22;
+  float wr=length(w);
+  float ang=atan(w.y, w.x);
+  float n=fbm(w*3.6+vec2(spin*0.24, -uTime*0.9));
+  float fine=fbm(w*6.4+vec2(-spin*0.32, uTime*0.6));
+  // 渦流只留撕開的緞帶，中心鏤空，殭屍剪影才看得到。
+  float swirl=ang*3.0-spin*1.45+wr*8.2+(n-0.5)*2.4;
+  float band=0.5+0.5*sin(swirl);
+  float vortex=smoothstep(0.62, 0.96, band)*smoothstep(1.0, 0.18, wr)*smoothstep(0.1, 0.24, wr);
+  vortex*=0.55+0.45*fine;
+  float ringR=0.58+0.025*sin(spin)+(n-0.5)*0.04;
+  float ring=1.0-smoothstep(0.0, 0.018, abs(wr-ringR));
+  float ring2=1.0-smoothstep(0.0, 0.016, abs(wr-(0.36+0.018*sin(spin*1.4))));
   float rune=0.0;
   for(int i=0;i<8;i++){
     float fi=float(i);
-    float a0=fi*0.7854+spin*0.62;
+    float a0=fi*0.785+spin*0.5;
     float da=abs(atan(sin(ang-a0), cos(ang-a0)));
-    float glyph=smoothstep(0.14, 0.015, da)*smoothstep(0.06, 0.0, abs(rr-0.68));
-    float bar=smoothstep(0.04, 0.0, abs(rr-0.68))*smoothstep(0.2, 0.03, da);
-    rune+=max(glyph, bar*0.7);
+    rune+=smoothstep(0.09, 0.0, da)*smoothstep(0.04, 0.0, abs(wr-0.6));
+    rune+=smoothstep(0.05, 0.0, abs(wr-0.6))*smoothstep(0.035, 0.0, abs(da-0.18))*0.35;
   }
   rune=clamp(rune, 0.0, 1.0);
-  float core=smoothstep(fly>0.5?0.28:0.26, 0.0, rr)*(0.78+0.22*sin(uTime*16.0+seed));
+  float pulse=0.86+0.14*sin(uTime*16.0+seed);
+  float core=smoothstep(fly>0.5?0.12:0.13, 0.0, wr)*pulse;
+  float halo=exp(-wr*4.4)*0.08;
   float shards=0.0;
   if(fly<0.5){
-    for(int i=0;i<14;i++){
+    for(int i=0;i<12;i++){
       float fi=float(i);
-      float sa=seed+fi*0.449+age*4.2+spin*0.3;
-      vec2 sp=vec2(cos(sa), sin(sa)*0.78)*rad*(0.22+age*0.74);
-      shards+=smoothstep(rad*0.038, 0.0, length(p-sp));
+      float sa=seed+fi*0.55+age*3.6+spin*0.12;
+      vec2 sp=vec2(cos(sa), sin(sa)*0.76)*(0.3+age*0.62);
+      vec2 d=q-sp;
+      shards+=smoothstep(0.055, 0.0, abs(d.x)*2.1+abs(d.y)*0.55);
     }
   }
-  vec3 col=mix(vec3(0.28,0.02,0.55), vec3(0.82,0.1,1.0), ribbon+tendril*0.5);
-  col=mix(col, vec3(1.0,0.16,0.82), tendril*0.95+vortex*0.55);
-  col=mix(col, vec3(1.0,0.38,0.94), core*0.9);
-  col=mix(col, vec3(0.9,0.48,1.0), rune*0.95+ring*0.55+ring2*0.45);
-  col=mix(col, vec3(0.98,0.72,1.0), clamp(shards,0.0,1.0));
-  float a=(ribbon*1.05+tendril*0.82+vortex*0.7+ring*0.88+ring2*0.55+rune*0.95+core*1.05+shards*0.95)*fade;
-  if(fly>0.5) a*=0.9;
-  return vec4(col, clamp(a,0.0,0.88));
+  float plasma=smoothstep(0.7, 0.28, wr)*smoothstep(0.58, 0.9, n)*0.1*smoothstep(0.1, 0.24, wr);
+  vec3 col=mix(vec3(0.34,0.02,0.62), vec3(0.7,0.05,1.0), vortex+ring*0.5+ring2*0.35);
+  col=mix(col, vec3(1.0,0.12,0.78), vortex*0.78+plasma);
+  col=mix(col, vec3(1.0,0.62,0.98), core*0.9);
+  col=mix(col, vec3(1.0,0.86,1.0), rune*0.95+ring*0.45);
+  col=mix(col, vec3(0.98,0.7,1.0), clamp(shards,0.0,1.0));
+  float a=(vortex*1.2+ring*1.75+ring2*1.25+rune*1.55+core*1.2+halo*0.14+shards*1.5+plasma*0.42)*fade;
+  if(fly>0.5) a*=0.84;
+  return vec4(col, clamp(a,0.0,0.82));
 }
 
 vec4 gateFx(vec2 p, float rad, float age, float fade, bool good, float wide){
-  float w=max(wide*0.92, rad*0.58);
-  float h=max(rad*0.3, 14.0);
+  float w=max(wide*0.52, rad*0.34);
+  float h=max(rad*0.2, 12.0);
   float d=sdBox(p, vec2(w, h));
-  float ang=atan(p.y, p.x);
-  float flow=fbm(vec2(ang*2.8+uTime*(good?2.6:-2.2), d*0.07-uTime*3.2));
-  float rim=1.0-smoothstep(0.0, 4.6, abs(d));
-  float rimCore=1.0-smoothstep(0.0, 1.6, abs(d));
-  float waveR=2.0+age*min(rad*0.7, 72.0);
-  float wave=1.0-smoothstep(0.0, 4.4, abs(d-waveR));
-  float shards=smoothstep(0.38, 0.88, abs(sin(ang*14.0+flow*3.0+age*8.0)))
-    *smoothstep(1.0, 5.0, d)*(1.0-smoothstep(10.0, 10.0+min(rad*0.62, 62.0), d))*(1.0-age*0.15);
-  float rays=pow(abs(sin(ang*9.0+flow)), 7.0)*smoothstep(0.5, 6.0, d)*(1.0-smoothstep(12.0, 12.0+min(rad*0.78, 78.0), d));
-  float shimmer=flow*rim;
-  // 門內只留細邊，數字與小隊不被填滿。
-  float outside=smoothstep(-1.2, 1.6, d);
-  vec3 col=good? mix(vec3(0.02,0.78,0.58), vec3(0.45,1.0,0.92), rimCore+wave*0.8+shimmer*0.6+rays*0.45)
-               : mix(vec3(0.92,0.05,0.06), vec3(1.0,0.36,0.08), rimCore+wave*0.65+shards*0.5+rays*0.4);
-  float a=(rim*1.05+rimCore*0.7+wave*1.1+shards*0.95+rays*0.62+shimmer*0.5)*fade*max(outside, rim*0.85);
-  return vec4(col, clamp(a,0.0,0.88));
+  float flow=fbm(vec2(p.x*0.06+uTime*(good?2.2:-1.8), p.y*0.06-uTime*2.5));
+  // 細邊貼閘門，衝擊波沿邊緣外擴，不做成虛線選取圈。
+  float rim=1.0-smoothstep(0.0, 1.6, abs(d));
+  float rimCore=1.0-smoothstep(0.0, 0.7, abs(d));
+  float waveR=4.0+age*min(rad*0.78, 64.0);
+  float waveN=fbm(vec2(p.x*0.05+uTime*1.6, p.y*0.055-age*2.2));
+  float wave=(1.0-smoothstep(0.0, 2.2, abs(d-waveR-(waveN-0.5)*4.0)))*(1.0-age*0.22);
+  float shards=0.0;
+  float rays=0.0;
+  for(int i=0;i<16;i++){
+    float fi=float(i);
+    float side=fi<8.0?1.0:-1.0;
+    float along=(mod(fi,8.0)-3.5)*0.18;
+    vec2 origin=abs(p.x)>abs(p.y)*(w/max(h,1.0)) ? vec2(side*w, along*h) : vec2(along*w, side*h);
+    vec2 dir=normalize(origin+vec2(0.001));
+    float travel=8.0+age*(good?42.0:48.0)+fi*1.2;
+    vec2 sp=origin+dir*travel;
+    shards+=smoothstep(good?6.5:8.0, 0.0, length(p-sp))*(0.78+0.22*flow);
+    float alongRay=dot(p-origin, dir);
+    float perp=length((p-origin)-dir*alongRay);
+    float jag=1.0+0.45*sin(alongRay*0.28+fi+uTime*7.0);
+    float rayLen=good?22.0+age*28.0:26.0+age*32.0;
+    rays+=smoothstep(1.7*jag, 0.0, perp)*smoothstep(1.0, 4.0, alongRay)*smoothstep(rayLen, 4.0, alongRay);
+  }
+  float shimmer=(0.45+0.55*flow)*rim;
+  float glow=exp(-max(d,0.0)*0.07)*0.28*smoothstep(0.3, 4.0, d);
+  float outside=smoothstep(-0.15, 1.8, d);
+  vec3 col=good? mix(vec3(0.02,0.82,0.54), vec3(0.46,1.0,0.86), rimCore*0.5+wave*0.85+rays*0.55)
+               : mix(vec3(0.94,0.06,0.04), vec3(1.0,0.48,0.12), rimCore*0.5+wave*0.8+shards*0.62);
+  float a=(rim*0.95+rimCore*0.95+wave*1.45+shards*1.5+rays*1.28+shimmer*0.34+glow)*fade*max(outside, rimCore*0.85);
+  return vec4(col, clamp(a,0.0,0.86));
 }
 
 vec4 shieldFx(vec2 p, float rad, float age, float fade){
   vec2 e=p/vec2(rad, rad*1.02);
   float hd=hexDist(e);
-  float pulse=0.014*sin(uTime*6.2);
-  float rim=1.0-smoothstep(0.0, 0.048, abs(hd-(0.92+pulse)));
-  float rim2=1.0-smoothstep(0.0, 0.028, abs(hd-(0.78+pulse*0.5)));
-  float cells=smoothstep(0.08, 0.0, abs(fract(hd*7.0+uTime*0.4)-0.5)-0.42)*smoothstep(0.96, 0.7, hd)*0.35;
-  float arc=1.0-smoothstep(0.0, 0.028, abs(length(e)-(0.62+0.018*sin(uTime*5.0+atan(e.y,e.x)*3.0))));
-  float fill=smoothstep(0.92, 0.74, hd)*0.05;
-  float n=fbm(e*3.4+vec2(uTime*0.6, -uTime*0.4));
-  vec3 col=mix(vec3(0.04,0.7,1.0), vec3(0.7,0.98,1.0), rim+n*0.15);
-  float a=(rim*1.15+rim2*0.72+arc*0.62+cells+fill)*fade;
-  return vec4(col, clamp(a,0.0,0.8));
+  float pulse=0.014*sin(uTime*6.0);
+  float rim=1.0-smoothstep(0.0, 0.036, abs(hd-(0.94+pulse)));
+  float glow=exp(-abs(hd-(0.94+pulse))*18.0)*0.72;
+  float cells=smoothstep(0.045, 0.0, abs(fract(hd*9.0+uTime*0.5)-0.5)-0.44)*smoothstep(0.96, 0.7, hd)*0.36;
+  float arc=1.0-smoothstep(0.0, 0.02, abs(length(e)-(0.66+0.016*sin(uTime*4.8+atan(e.y,e.x)*3.0))));
+  float fill=smoothstep(0.92, 0.55, hd)*0.045;
+  float n=fbm(e*3.6+vec2(uTime*0.55, -uTime*0.38));
+  vec3 col=mix(vec3(0.04,0.76,1.0), vec3(0.74,0.98,1.0), rim*0.92+n*0.08);
+  float a=(rim*1.85+glow*1.28+arc*0.9+cells+fill)*fade;
+  return vec4(col, clamp(a,0.0,0.78));
 }
 
 vec4 deathFx(vec2 p, float rad, float age, float seed, float fade, vec3 tint){
   float r=length(p);
   float rr=r/max(rad,1.0);
-  float core=smoothstep(0.34, 0.0, rr)*(1.0-age*0.18);
-  float ring=1.0-smoothstep(0.0, 0.09, abs(rr-(0.3+age*0.68)));
-  float ring2=1.0-smoothstep(0.0, 0.06, abs(rr-(0.14+age*0.38)));
-  vec2 sp=vec2(p.x*0.92, p.y+age*rad*0.95);
-  float smokeN=fbm(sp/max(rad,1.0)*3.2+vec2(seed, age*1.6));
-  float smoke=smokeN*smoothstep(1.15, 0.12, length(sp)/rad)*smoothstep(0.0, 0.16, age);
+  float core=smoothstep(0.2, 0.0, rr)*(1.0-age*0.28);
+  float pop=smoothstep(0.5, 0.05, rr)*(1.0-age*0.62);
+  float ring=1.0-smoothstep(0.0, 0.028, abs(rr-(0.18+age*0.95)));
+  vec2 sp=vec2(p.x*0.9, p.y+age*rad*1.55);
+  float smokeN=fbm(sp/max(rad,1.0)*3.8+vec2(seed, age*2.0));
+  float smoke=smoothstep(0.38, 0.78, smokeN)*smoothstep(1.1, 0.06, length(sp)/max(rad,1.0))*smoothstep(0.02, 0.14, age);
   float ember=0.0;
-  for(int i=0;i<12;i++){
+  for(int i=0;i<14;i++){
     float fi=float(i);
-    float sa=seed+fi*0.524+age*6.4;
-    vec2 ep=vec2(cos(sa), sin(sa)*0.72-age*0.9)*rad*(0.16+age*0.86)*(0.45+0.55*hash(vec2(fi,seed)));
-    ember+=smoothstep(rad*0.055, 0.0, length(p-ep));
+    float sa=seed+fi*0.48+age*8.0;
+    vec2 ep=vec2(cos(sa), sin(sa)*0.58-age*1.35)*rad*(0.08+age*0.95)*(0.3+0.7*hash(vec2(fi,seed)));
+    ember+=smoothstep(rad*0.04, 0.0, length(p-ep));
   }
-  vec3 col=mix(vec3(1.0,0.32,0.03), tint, 0.04);
-  col=mix(col, vec3(1.0,0.7,0.12), core*0.92);
-  col=mix(col, vec3(0.16,0.12,0.1), smoke*0.88);
-  col=mix(col, vec3(1.0,0.42,0.04), clamp(ember,0.0,1.0));
-  col=mix(col, vec3(1.0,0.5,0.06), ring*0.85+ring2*0.4);
-  // 爆點保持短促，輪廓留給角色剪影。
-  float a=(core*1.15+ring*1.25+ring2*0.7+smoke*0.7+ember*1.1)*fade;
-  return vec4(col, clamp(a,0.0,0.92));
+  vec3 col=mix(vec3(1.0,0.38,0.02), tint, 0.02);
+  col=mix(col, vec3(1.0,0.94,0.42), core);
+  col=mix(col, vec3(1.0,0.66,0.08), ring*0.9+pop*0.4);
+  col=mix(col, vec3(0.22,0.16,0.12), smoke*0.7);
+  col=mix(col, vec3(1.0,0.78,0.16), clamp(ember,0.0,1.0));
+  float a=(core*1.7+pop*0.95+ring*1.4+smoke*0.55+ember*1.8)*fade;
+  return vec4(col, clamp(a,0.0,0.84));
 }
 
 vec4 bossFx(vec2 p, float rad, float age, float seed, float fade, vec3 tint){
-  float r=length(p);
-  float rr=r/max(rad,1.0);
-  float ringR=rad*(0.14+age*1.28);
-  float ring=1.0-smoothstep(0.0, 11.5, abs(r-ringR));
-  float ring2=1.0-smoothstep(0.0, 6.2, abs(r-ringR*0.5));
-  float glowR=exp(-abs(r-ringR)*0.03)*0.3;
   vec2 q=p/max(rad,1.0);
-  float n=fbm(q*2.6+vec2(seed, -age*1.7-uTime*0.55));
-  float n2=noise(q*5.4+vec2(n*1.3, -uTime*1.1));
-  float warp=length(q*vec2(1.0,1.06))+(n-0.5)*0.38;
-  float blast=smoothstep(0.86, 0.02, warp)*(0.38+0.62*n2)*(1.0-age*0.1);
-  float erode=smoothstep(0.28+age*0.22, 0.78, n2+(1.0-rr)*0.35);
-  float fire=blast*erode;
-  float core=smoothstep(0.24, 0.0, length(q))*(1.0-age*0.28);
-  float ang=atan(p.y,p.x);
-  float streaks=pow(abs(sin(ang*12.0+seed+n*2.6)), 5.5)*smoothstep(1.08, 0.04, rr)*(1.0-age*0.38);
-  vec2 sp=vec2(p.x*0.84, p.y+age*rad*1.35);
-  float ash=fbm(sp/max(rad,1.0)*2.3+vec2(seed, age*1.4))*smoothstep(1.4, 0.02, length(sp)/rad)*smoothstep(0.04, 0.26, age);
+  float r=length(p);
+  float ringR=rad*(0.14+age*1.05);
+  float ringN=fbm(vec2(atan(p.y,p.x)*2.2+seed, age*2.0));
+  float ring=1.0-smoothstep(0.0, 3.6, abs(r-ringR-(ringN-0.5)*5.0));
+  float ring2=1.0-smoothstep(0.0, 2.4, abs(r-ringR*0.62));
+  float glowR=exp(-abs(r-ringR)*0.03)*0.32;
+  float spokes=0.0;
+  float bang=atan(p.y,p.x);
+  for(int i=0;i<10;i++){
+    float fi=float(i);
+    float a0=seed+fi*0.628+age*0.4;
+    float da=abs(atan(sin(bang-a0), cos(bang-a0)));
+    float jag=0.7+0.3*noise(vec2(fi, r*0.04-age*3.0));
+    spokes+=smoothstep(0.08*jag, 0.0, da)*smoothstep(ringR*1.15, ringR*0.2, r)*smoothstep(8.0, 28.0, r);
+  }
+  vec2 warp=vec2(fbm(q*2.15+vec2(seed, -age*1.3-uTime*0.4)), fbm(q*2.15+vec2(seed+4.1, uTime*0.32)))-0.5;
+  vec2 w=q+warp*0.48;
+  float n=fbm(w*2.7+vec2(seed, -age*1.7));
+  float fine=fbm(w*5.2+vec2(seed*0.4, -age*2.2));
+  float radial=length(w*vec2(0.98,1.05));
+  float mask=1.0-smoothstep(0.16, 1.02, radial+(n-0.45)*0.55);
+  float erode=smoothstep(0.2+age*0.22, 0.58+age*0.16, n+(1.0-radial)*0.3);
+  float fire=mask*erode*(0.7+0.3*fine);
+  fire*=1.0-smoothstep(0.12, 0.96, age)*0.16;
+  float core=smoothstep(0.22, 0.0, length(w))*(1.0-age*0.18);
+  // 中心半透明，Boss 區與名稱仍可讀。
+  float hole=smoothstep(0.04, 0.2, length(w));
+  vec2 sp=vec2(p.x*0.84, p.y+age*rad*1.55);
+  float ashN=fbm(sp/max(rad,1.0)*2.6+vec2(seed, age*1.5));
+  float ash=smoothstep(0.42, 0.78, ashN)*smoothstep(1.35, 0.08, length(sp)/max(rad,1.0))*smoothstep(0.06, 0.24, age);
   float ember=0.0;
   for(int i=0;i<16;i++){
     float fi=float(i);
-    float sa=seed+fi*0.393+age*5.2;
-    vec2 ep=vec2(cos(sa), sin(sa)*0.7-age*0.78)*rad*(0.12+age*1.02)*(0.28+0.72*hash(vec2(fi,seed)));
-    ember+=smoothstep(rad*0.026, 0.0, length(p-ep));
+    float sa=seed+fi*0.4+age*5.8;
+    vec2 ep=vec2(cos(sa), sin(sa)*0.6-age*1.05)*rad*(0.1+age*1.02)*(0.28+0.72*hash(vec2(fi,seed)));
+    ember+=smoothstep(rad*0.024, 0.0, length(p-ep));
   }
-  float heat=clamp(fire*1.05+core*1.05+streaks*0.4, 0.0, 1.0);
-  vec3 col=heatedRock(heat, seed);
+  float heat=clamp(fire*1.35+core*1.22, 0.0, 1.0);
+  vec3 col=heatedRock(max(heat, 0.28*fire), seed);
+  col=mix(col, vec3(1.0,0.86,0.16), core*0.88);
   col=mix(col, tint, 0.02);
-  col=mix(col, vec3(1.0,0.52,0.06), ring*0.92+ring2*0.4);
-  col=mix(col, vec3(0.16,0.13,0.12), ash*0.78);
-  col=mix(col, vec3(1.0,0.5,0.06), clamp(ember,0.0,1.0));
-  float a=(ring*1.12+ring2*0.58+glowR+fire*1.08+core*0.88+streaks*0.55+ash*0.62+ember*1.05)*fade;
-  return vec4(col, clamp(a,0.0,0.86));
+  col=mix(col, vec3(1.0,0.74,0.1), ring*0.98+ring2*0.5+spokes*0.6);
+  col=mix(col, vec3(0.28,0.2,0.16), ash*0.62);
+  col=mix(col, vec3(1.0,0.76,0.12), clamp(ember,0.0,1.0));
+  float a=(ring*1.75+ring2*0.75+glowR*0.4+spokes*0.8+fire*smoothstep(0.06,0.24,heat)*1.22*mix(0.48,1.0,hole)+core*0.55*hole+ash*0.36+ember*1.6)*fade;
+  return vec4(col, clamp(a,0.0,0.84));
 }
 
 vec4 ultFx(vec2 p, float rad, float age, float seed, float fade, vec3 tint){
-  vec2 gnd=vec2(p.x, p.y*2.15);
+  // 地面新星：噪聲扭轉的能量緞帶 + 厚衝擊環，避免等分扇形貼紙。
+  vec2 gnd=vec2(p.x, p.y*2.05);
   float r=length(gnd);
-  float ang=atan(p.y,p.x);
+  float ang=atan(gnd.y, gnd.x);
   float rr=r/max(rad,1.0);
-  float n=fbm(vec2(ang*1.8+seed, rr*3.8-uTime*1.8));
-  float n2=noise(vec2(ang*4.2-uTime, rr*7.0+seed));
-  float rays=pow(abs(sin(ang*11.0+seed+n*2.6)), 4.2)*smoothstep(1.1, 0.02, rr)*(1.0-age*0.22);
-  float ringR=rad*(0.08+age*1.18);
-  float ring=1.0-smoothstep(0.0, 9.0, abs(r-ringR));
-  float ground=1.0-smoothstep(0.0, 7.4, abs(length(vec2(p.x, p.y*2.55))-ringR*0.94));
-  float sweep=smoothstep(0.18, 0.0, abs(fract(ang/6.283183+age*0.85+seed*0.01)-0.5)-0.07)*smoothstep(1.08, 0.02, rr);
-  float plasma=smoothstep(0.3, 0.84, n)*smoothstep(0.98, 0.05, rr)*(0.48+0.52*n2);
-  float streak=pow(abs(sin(ang*7.0-age*5.2+n)), 2.6)*smoothstep(1.1, 0.03, rr);
-  float core=smoothstep(0.18, 0.0, rr)*(1.0-age*0.35);
-  vec3 col=mix(vec3(0.04,0.22,0.92), vec3(0.06,0.72,1.0), rays*0.85+plasma);
-  col=mix(col, vec3(0.48,0.12,1.0), rays*0.42+streak*0.68);
-  col=mix(col, vec3(0.18,0.82,1.0), sweep*0.65+ring*0.95+ground*0.92);
-  col=mix(col, vec3(0.55,0.92,1.0), core*0.28);
-  float a=(rays*1.2+ring*1.32+ground*1.28+sweep*1.12+plasma*0.78+streak*1.15+core*0.55)*fade;
-  return vec4(col, clamp(a,0.0,0.84));
+  float n=fbm(vec2(ang*2.3+seed, rr*4.0-uTime*1.7));
+  float n2=fbm(vec2(ang*5.1-seed, rr*7.2+uTime*0.8));
+  float warp=ang+(n-0.5)*0.7+(n2-0.5)*0.28;
+  float streak=pow(abs(sin(warp*7.0+n*2.4)), 6.5)*smoothstep(1.08, 0.04, rr)*(0.62+0.38*n2);
+  float ribbon=0.0;
+  float sweepAng=age*4.2+seed;
+  for(int i=0;i<7;i++){
+    float fi=float(i);
+    float target=sweepAng+fi*0.9+rr*(2.1+0.4*n)+(n-0.5)*0.55;
+    float d2=abs(atan(sin(ang-target), cos(ang-target)));
+    float w=0.07+0.05*n2;
+    ribbon=max(ribbon, smoothstep(w, 0.014, d2)*smoothstep(1.02, 0.05, rr)*(0.7+0.3*n));
+  }
+  float ringR=rad*(0.12+age*1.1);
+  float edge=fbm(vec2(ang*3.0+seed, age*2.4));
+  float ring=1.0-smoothstep(0.0, 7.2, abs(r-ringR-(edge-0.5)*8.0));
+  float ring2=1.0-smoothstep(0.0, 4.6, abs(length(vec2(p.x, p.y*2.35))-ringR*0.72));
+  float glowR=exp(-abs(r-ringR)*0.028)*0.34;
+  float disc=smoothstep(0.98, 0.12, rr)*smoothstep(0.02, 0.1, rr);
+  float plasma=smoothstep(0.4, 0.82, n)*disc*(0.45+0.55*n2);
+  float sweep=smoothstep(0.22, 0.0, abs(atan(sin(ang-sweepAng), cos(ang-sweepAng))))*smoothstep(1.0, 0.06, rr);
+  float core=smoothstep(0.1, 0.0, rr)*(1.0-age*0.4);
+  vec3 col=mix(vec3(0.05,0.22,0.95), vec3(0.1,0.92,1.0), streak*0.9+ribbon*0.45+plasma*0.35);
+  col=mix(col, vec3(0.72,0.18,1.0), ribbon*0.75+plasma*0.55+streak*0.25);
+  col=mix(col, tint, 0.02);
+  col=mix(col, vec3(0.25,0.98,1.0), ring*1.0+ring2*0.85+sweep*0.6);
+  col=mix(col, vec3(0.7,0.98,1.0), core*0.4);
+  float a=(disc*0.34+streak*1.55+ribbon*1.7+ring*1.85+ring2*1.2+glowR*0.5+plasma*0.7+sweep*1.1+core*0.4)*fade;
+  return vec4(col, clamp(a,0.0,0.86));
 }
 
 void main(){
@@ -552,12 +608,13 @@ void main(){
   }
   float a=clamp(alpha, 0.0, 0.9);
   vec3 straight=acc/max(a, 1e-4);
-  vec3 mapped=aces(straight*1.08);
+  // LDR 色直接保留飽和；只有疊加超過 1 才走 ACES，避免火／電被壓成灰泥。
+  float peak=max(max(straight.r, straight.g), straight.b);
+  vec3 mapped=peak>1.0 ? aces(straight) : straight;
   float lum=dot(mapped, vec3(0.2126,0.7152,0.0722));
-  // 核心保持飽和色，禁止被加色推成近白平板。
-  if(lum>0.74){
-    vec3 hue=straight/max(max(straight.r,straight.g), max(straight.b, 1e-4));
-    mapped=mix(mapped, hue*0.78, smoothstep(0.74, 0.98, lum)*0.88);
+  if(lum>0.86){
+    vec3 hue=mapped/max(max(mapped.r, mapped.g), max(mapped.b, 1e-4));
+    mapped=mix(mapped, hue*0.84, smoothstep(0.86, 0.98, lum)*0.9);
   }
   o=vec4(mapped*a, a);
 }`
@@ -569,17 +626,17 @@ const BFS=`#version 300 es
 precision mediump float; in float vS; uniform vec3 uCol; uniform float uA; out vec4 o;
 void main(){
   float edge=abs(vS);
-  float core=1.0-smoothstep(0.0, 0.28, edge);
-  float inner=pow(clamp(1.0-edge, 0.0, 1.0), 1.7);
-  float aura=pow(clamp(1.0-edge, 0.0, 1.0), 3.4);
-  vec3 col=mix(vec3(0.28,0.16,0.95), uCol, inner);
-  col=mix(col, vec3(0.9,0.98,1.0), core);
-  float a=uA*clamp(inner*0.92+aura*0.35, 0.0, 1.0)*smoothstep(1.0, 0.82, edge);
+  float core=1.0-smoothstep(0.0, 0.22, edge);
+  float inner=pow(clamp(1.0-edge, 0.0, 1.0), 1.85);
+  float aura=pow(clamp(1.0-edge, 0.0, 1.0), 3.1);
+  vec3 col=mix(vec3(0.32,0.14,0.98), uCol, inner);
+  col=mix(col, vec3(0.92,0.98,1.0), core);
+  float a=uA*clamp(inner*0.9+aura*0.42, 0.0, 1.0)*smoothstep(1.0, 0.78, edge);
   o=vec4(col*a, a);
 }`;
 const PVS=`#version 300 es
 in vec2 a; in float s; in vec3 c; uniform vec2 uRes; out vec3 vC; out float vA;
-void main(){ vC=c; vA=s; vec2 z=a/uRes*2.0-1.0; gl_Position=vec4(z.x,-z.y,0.0,1.0); gl_PointSize=9.0+s*16.0; }`;
+void main(){ vC=c; vA=s; vec2 z=a/uRes*2.0-1.0; gl_Position=vec4(z.x,-z.y,0.0,1.0); gl_PointSize=4.5+s*6.5; }`;
 const PFS=`#version 300 es
 precision mediump float; in vec3 vC; in float vA; out vec4 o;
 void main(){ vec2 p=gl_PointCoord*2.0-1.0; float d=dot(p,p); if(d>1.0) discard; float a=vA*(1.0-d)*(1.0-d); o=vec4(vC*a, a); }`;
@@ -649,12 +706,12 @@ function collectBolts(){
       for(let ti=0; ti<targets.length; ti++){
         const g=targets[ti];
         const b=proj(g.z, g.x, 0.48);
-        const pts=jagBolt(prev.x, prev.y, b.x, b.y, e.seed+ti*3.1, 18, 16*D());
-        bolts.push({pts, fade, w:Math.max(2.4, 4.1*D())});
+        const pts=jagBolt(prev.x, prev.y, b.x, b.y, e.seed+ti*3.1, 20, 18*D());
+        bolts.push({pts, fade, w:Math.max(2.3, 3.5*D())});
         if(qn()>=2){
-          const mid=9, mx=pts[mid*2], my=pts[mid*2+1];
-          const bx=mx+Math.cos(e.seed+ti)*42*D(), by=my+Math.sin(e.seed*1.7+ti)*26*D();
-          bolts.push({pts:jagBolt(mx,my,bx,by,e.seed+ti+9,9,10*D()), fade:fade*0.78, w:Math.max(1.4, 2.1*D())});
+          const mid=10, mx=pts[mid*2], my=pts[mid*2+1];
+          const bx=mx+Math.cos(e.seed+ti)*46*D(), by=my+Math.sin(e.seed*1.7+ti)*28*D();
+          bolts.push({pts:jagBolt(mx,my,bx,by,e.seed+ti+9,10,11*D()), fade:fade*0.8, w:Math.max(1.3, 1.8*D())});
         }
         prev=b;
       }
@@ -670,11 +727,11 @@ function collectBolts(){
       const tg=foes[j]||{x:(j-2)*0.18, z:((G&&G.z)||16)+11};
       const top=proj(tg.z+1.2, tg.x+(j%2?0.08:-0.06), 5.4);
       const bot=proj(tg.z, tg.x, 0.25);
-      bolts.push({pts:jagBolt(top.x, top.y, bot.x, bot.y, u.seed+j*4.2, 20, 16*D()), fade, w:Math.max(2.2, 3.6*D())});
+      bolts.push({pts:jagBolt(top.x, top.y, bot.x, bot.y, u.seed+j*4.2, 22, 16*D()), fade, w:Math.max(2.4, 3.6*D())});
       if(qn()>=2){
         const mid=10, pts=bolts[bolts.length-1].pts;
         const mx=pts[mid*2], my=pts[mid*2+1];
-        bolts.push({pts:jagBolt(mx,my, mx+Math.cos(u.seed+j)*34*D(), my+22*D(), u.seed+j+3, 9, 9*D()), fade:fade*0.74, w:Math.max(1.3, 1.9*D())});
+        bolts.push({pts:jagBolt(mx,my, mx+Math.cos(u.seed+j)*36*D(), my+24*D(), u.seed+j+3, 10, 10*D()), fade:fade*0.76, w:Math.max(1.3, 1.8*D())});
       }
     }
   }
@@ -691,7 +748,7 @@ function radiusOf(o, p){
   let rad=(o.r||60)*Math.max(0.42, p.s)*D()*(o.pow||1);
   const vw=ctx&&ctx.canvas? ctx.canvas.width/Math.max(1,D()) : 1280;
   const fit=Math.max(0.62, Math.min(1, vw/980));
-  const minR=o.ty===T.boss?176:o.ty===T.ult?196:o.ty===T.gateG||o.ty===T.gateB?74:o.ty===T.fire?(o.fly?34:96):o.ty===T.arcane?(o.fly?30:96):o.ty===T.bolt?58:o.ty===T.death?66:30;
+  const minR=o.ty===T.boss?158:o.ty===T.ult?214:o.ty===T.gateG||o.ty===T.gateB?78:o.ty===T.fire?(o.fly?36:64):o.ty===T.arcane?(o.fly?32:72):o.ty===T.bolt?44:o.ty===T.death?52:28;
   return Math.max(rad, minR*D()*fit*(o.fly?0.72:1));
 }
 
@@ -822,9 +879,9 @@ function initGL(host){
           gl.vertexAttribPointer(BS, 1, gl.FLOAT, false, 0, 0);
           gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
         };
-        drawBoltPass(3.35, [0.36, 0.14, 1.0], 0.4);
-        drawBoltPass(1.45, [0.2, 0.92, 1.0], 0.96);
-        drawBoltPass(0.46, [0.93, 0.99, 1.0], 1.0);
+        drawBoltPass(5.1, [0.36, 0.12, 0.98], 0.34);
+        drawBoltPass(1.85, [0.14, 0.92, 1.0], 0.92);
+        drawBoltPass(0.48, [0.95, 0.99, 1.0], 1.0);
       }
 
       if(SPARKS.length){
@@ -860,35 +917,35 @@ function drawFallback(list, bolts){
       const fly=!!o.fly;
       const span=fly?0.46:1;
       if(!fly){
-        ctx.fillStyle='rgba(48,14,2,'+(0.32*fade)+')';
-        ctx.beginPath(); ctx.ellipse(p.x, p.y+rad*0.1, rad*0.46, rad*0.13, 0, 0, 7); ctx.fill();
+        ctx.fillStyle='rgba(72,18,2,'+(0.22*fade)+')';
+        ctx.beginPath(); ctx.ellipse(p.x, p.y+rad*0.1, rad*0.4, rad*0.11, 0, 0, 7); ctx.fill();
       }
-      const tongues=fly?5:9;
+      const tongues=fly?4:7;
       for(let i=0;i<tongues;i++){
-        const lean=((i%5)-2)*0.18+Math.sin(o.seed+i*1.7+clock*5.2)*0.06;
-        const h=rad*span*(fly?0.72:1.05)*(0.52+0.48*((i*3)%5)/4);
-        const x=p.x+((i%5)-2)*rad*(fly?0.045:0.1);
+        const lean=((i%5)-2)*0.16+Math.sin(o.seed+i*1.7+clock*5.6)*0.12;
+        const h=rad*span*(fly?0.7:0.92)*(0.42+0.58*((i*3)%5)/4);
+        const x=p.x+((i%5)-2)*rad*(fly?0.024:0.046);
         const grd=ctx.createLinearGradient(x, p.y+rad*0.04, x+lean*rad, p.y-h);
-        grd.addColorStop(0, 'rgba(150,22,2,'+(0.2*fade)+')');
-        grd.addColorStop(0.38, 'rgba(255,86,6,'+(0.78*fade)+')');
-        grd.addColorStop(0.72, 'rgba(255,168,24,'+(0.82*fade)+')');
-        grd.addColorStop(1, 'rgba(255,214,72,0)');
+        grd.addColorStop(0, 'rgba(190,36,2,'+(0.22*fade)+')');
+        grd.addColorStop(0.34, 'rgba(255,92,4,'+(0.78*fade)+')');
+        grd.addColorStop(0.7, 'rgba(255,176,18,'+(0.72*fade)+')');
+        grd.addColorStop(1, 'rgba(255,220,64,0)');
         ctx.fillStyle=grd;
         ctx.beginPath();
-        ctx.moveTo(x-rad*0.07*span, p.y+rad*0.02);
-        ctx.quadraticCurveTo(x+lean*rad*0.4-rad*0.08*span, p.y-h*0.52, x+lean*rad, p.y-h);
-        ctx.quadraticCurveTo(x+lean*rad*0.4+rad*0.08*span, p.y-h*0.5, x+rad*0.07*span, p.y+rad*0.02);
+        ctx.moveTo(x-rad*0.032*span, p.y+rad*0.02);
+        ctx.quadraticCurveTo(x+lean*rad*0.45-rad*0.036*span, p.y-h*0.55, x+lean*rad, p.y-h);
+        ctx.quadraticCurveTo(x+lean*rad*0.45+rad*0.036*span, p.y-h*0.52, x+rad*0.032*span, p.y+rad*0.02);
         ctx.closePath(); ctx.fill();
       }
-      const g=ctx.createRadialGradient(p.x, p.y-rad*0.02, 0, p.x, p.y, rad*(fly?0.28:0.42));
-      g.addColorStop(0, 'rgba(255,214,64,'+(0.92*fade)+')');
-      g.addColorStop(0.34, 'rgba(255,108,10,'+(0.62*fade)+')');
-      g.addColorStop(1, 'rgba(90,12,0,0)');
-      ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(p.x, p.y-rad*0.02, rad*(fly?0.16:0.26), rad*(fly?0.18:0.22), 0, 0, 7); ctx.fill();
+      const g=ctx.createRadialGradient(p.x, p.y-rad*0.02, 0, p.x, p.y, rad*(fly?0.24:0.34));
+      g.addColorStop(0, 'rgba(255,228,64,'+(0.95*fade)+')');
+      g.addColorStop(0.34, 'rgba(255,118,8,'+(0.7*fade)+')');
+      g.addColorStop(1, 'rgba(120,18,0,0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.ellipse(p.x, p.y-rad*0.02, rad*(fly?0.14:0.2), rad*(fly?0.16:0.18), 0, 0, 7); ctx.fill();
       if(!fly){
-        ctx.strokeStyle='rgba(255,132,18,'+(0.86*fade)+')';
-        ctx.lineWidth=Math.max(2, 3.1*D());
-        ctx.beginPath(); ctx.ellipse(p.x, p.y+rad*0.08, rad*(0.22+age*0.5), rad*(0.08+age*0.18), 0, 0, 7); ctx.stroke();
+        ctx.strokeStyle='rgba(255,148,28,'+(0.7*fade)+')';
+        ctx.lineWidth=Math.max(1.6, 2.2*D());
+        ctx.beginPath(); ctx.ellipse(p.x, p.y+rad*0.08, rad*(0.18+age*0.38), rad*(0.06+age*0.12), 0, 0, 7); ctx.stroke();
       }
       for(let i=0;i<(fly?6:16);i++){
         const a=o.seed+i*0.55+age*6.2;
@@ -900,133 +957,162 @@ function drawFallback(list, bolts){
       const gw=o.gw||rad*0.7, gh=Math.max(18*D(), rad*0.32);
       const good=o.ty===T.gateG;
       const burst=ctx.createRadialGradient(p.x, p.y, gw*0.2, p.x, p.y, gw*(1.15+age*0.55));
-      burst.addColorStop(0, good? 'rgba(40,255,210,'+(0.18*fade)+')' : 'rgba(255,70,40,'+(0.16*fade)+')');
+      burst.addColorStop(0, good? 'rgba(40,255,210,'+(0.28*fade)+')' : 'rgba(255,70,40,'+(0.26*fade)+')');
       burst.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle=burst; ctx.beginPath(); ctx.ellipse(p.x, p.y, gw*(1.05+age*0.4), gh*(1.6+age*0.5), 0, 0, 7); ctx.fill();
-      ctx.strokeStyle=good? 'rgba(12,230,196,'+(0.98*fade)+')' : 'rgba(240,42,36,'+(0.98*fade)+')';
-      ctx.lineWidth=Math.max(4.2, 5.4*D());
-      ctx.strokeRect(p.x-gw*0.7, p.y-gh*1.05, gw*1.4, gh*2.1);
-      ctx.strokeStyle=good? 'rgba(170,255,236,'+(0.88*fade)+')' : 'rgba(255,150,72,'+(0.84*fade)+')';
-      ctx.lineWidth=Math.max(2.2, 2.8*D());
-      const grow=1+age*0.52;
-      ctx.strokeRect(p.x-gw*0.7*grow, p.y-gh*1.05*grow, gw*1.4*grow, gh*2.1*grow);
+      ctx.strokeStyle=good? 'rgba(20,245,200,'+(0.92*fade)+')' : 'rgba(255,48,36,'+(0.92*fade)+')';
+      ctx.lineWidth=Math.max(2.0, 2.8*D());
+      ctx.strokeRect(p.x-gw*0.5, p.y-gh*0.72, gw, gh*1.44);
+      ctx.strokeStyle=good? 'rgba(80,255,220,'+(0.88*fade)+')' : 'rgba(255,90,48,'+(0.88*fade)+')';
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, gw*(0.62+age*0.55), gh*(0.9+age*0.7), 0, 0, 7);
+      ctx.stroke();
       ctx.lineCap='round';
-      for(let i=0;i<18;i++){
-        const a=o.seed+i*0.35+age*2.2;
-        const len=gw*(0.78+age*0.95);
-        ctx.strokeStyle=good? 'rgba(70,255,214,'+(0.84*fade)+')' : 'rgba(255,92,46,'+(0.84*fade)+')';
-        ctx.lineWidth=Math.max(2.4, 3.2*D());
-        ctx.beginPath(); ctx.moveTo(p.x+Math.cos(a)*gw*0.68, p.y+Math.sin(a)*gh*1.0);
-        ctx.lineTo(p.x+Math.cos(a)*(gw*0.68+len*0.48), p.y+Math.sin(a)*(gh*1.0+len*0.26)); ctx.stroke();
-        ctx.fillStyle=good? 'rgba(120,255,226,'+(0.86*fade)+')' : 'rgba(255,120,56,'+(0.86*fade)+')';
-        ctx.fillRect(p.x+Math.cos(a)*gw*(0.95+age*0.7)-2.2*D(), p.y+Math.sin(a)*gh*(1.25+age*0.85)-2.2*D(), 4.4*D(), 4.4*D());
+      for(let i=0;i<14;i++){
+        const a=o.seed+i*0.45+age*1.6;
+        const outward=0.78+age*0.7;
+        const x1=p.x+Math.cos(a)*gw*0.7, y1=p.y+Math.sin(a)*gh*1.05;
+        const x2=p.x+Math.cos(a)*gw*outward, y2=p.y+Math.sin(a)*gh*(outward+0.2);
+        ctx.strokeStyle=good? 'rgba(90,255,220,'+(0.92*fade)+')' : 'rgba(255,110,48,'+(0.92*fade)+')';
+        ctx.lineWidth=Math.max(2.0, 2.8*D());
+        ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+        ctx.fillStyle=good? 'rgba(160,255,232,'+(0.85*fade)+')' : 'rgba(255,150,72,'+(0.85*fade)+')';
+        ctx.fillRect(x2-1.8*D(), y2-1.8*D(), 3.6*D(), 3.6*D());
       }
     } else if(o.ty===T.shield){
-      ctx.strokeStyle='rgba(24,206,255,'+(0.95*fade)+')';
-      ctx.lineWidth=Math.max(2.2, 3.2*D());
+      ctx.fillStyle='rgba(40,190,255,'+(0.12*fade)+')';
       ctx.beginPath();
-      for(let i=0;i<=6;i++){ const a=-Math.PI/2+i*Math.PI/3; const x=p.x+Math.cos(a)*rad*0.92, y=p.y-rad*0.04+Math.sin(a)*rad*1.0; i?ctx.lineTo(x,y):ctx.moveTo(x,y); }
-      ctx.closePath(); ctx.stroke();
-      ctx.strokeStyle='rgba(160,240,255,'+(0.55*fade)+')';
-      ctx.lineWidth=Math.max(1.4, 1.8*D());
-      ctx.beginPath(); ctx.ellipse(p.x, p.y-rad*0.04, rad*0.64, rad*0.74, 0, 0, 7); ctx.stroke();
+      for(let i=0;i<=6;i++){ const a=-Math.PI/2+i*Math.PI/3; const x=p.x+Math.cos(a)*rad*0.9, y=p.y-rad*0.04+Math.sin(a)*rad*0.96; i?ctx.lineTo(x,y):ctx.moveTo(x,y); }
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle='rgba(80,220,255,'+(0.9*fade)+')';
+      ctx.lineWidth=Math.max(2, 2.6*D());
+      ctx.stroke();
+      ctx.strokeStyle='rgba(180,245,255,'+(0.45*fade)+')';
+      ctx.lineWidth=Math.max(1.2, 1.5*D());
+      ctx.beginPath(); ctx.ellipse(p.x, p.y-rad*0.04, rad*0.58, rad*0.66, 0, 0, 7); ctx.stroke();
     } else if(o.ty===T.arcane){
       ctx.globalCompositeOperation='source-over';
       const vg=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,rad*0.42);
-      vg.addColorStop(0,'rgba(255,90,240,'+(0.42*fade)+')');
-      vg.addColorStop(0.45,'rgba(150,30,230,'+(0.18*fade)+')');
+      vg.addColorStop(0,'rgba(255,70,220,'+(0.78*fade)+')');
+      vg.addColorStop(0.45,'rgba(168,36,240,'+(0.28*fade)+')');
       vg.addColorStop(1,'rgba(60,8,110,0)');
       ctx.fillStyle=vg; ctx.beginPath(); ctx.ellipse(p.x,p.y,rad*0.34,rad*0.26,0,0,7); ctx.fill();
       ctx.lineCap='round';
       for(let arm=0;arm<4;arm++){
-        ctx.strokeStyle=arm%2? 'rgba(255,78,230,'+(0.95*fade)+')' : 'rgba(138,32,236,'+(0.95*fade)+')';
-        ctx.lineWidth=Math.max(2.4, 3.4*D());
+        ctx.strokeStyle=arm%2? 'rgba(232,48,210,'+(0.78*fade)+')' : 'rgba(112,24,210,'+(0.72*fade)+')';
+        ctx.lineWidth=Math.max(2.0, 2.8*D());
         ctx.beginPath();
-        for(let s=0;s<=20;s++){
-          const f=s/20, an=o.seed+arm*1.57+clock*3.0+f*5.2, rr=rad*(0.05+f*(0.5+age*0.28));
-          const x=p.x+Math.cos(an)*rr, y=p.y+Math.sin(an)*rr*0.74;
+        for(let s=0;s<=22;s++){
+          const f=s/22, an=o.seed+arm*1.57+clock*3.2+f*6.1, rr=rad*(0.06+f*(0.46+age*0.24));
+          const wob=Math.sin(f*9.0+o.seed+arm)*rad*0.03;
+          const x=p.x+Math.cos(an)*rr+wob, y=p.y+Math.sin(an)*rr*0.72;
           s?ctx.lineTo(x,y):ctx.moveTo(x,y);
         }
         ctx.stroke();
       }
-      ctx.strokeStyle='rgba(230,150,255,'+(0.7*fade)+')';
-      ctx.lineWidth=Math.max(1.5, 2*D());
-      ctx.beginPath(); ctx.ellipse(p.x, p.y, rad*(0.4+age*0.18), rad*(0.28+age*0.12), 0, 0, 7); ctx.stroke();
+      ctx.strokeStyle='rgba(210,90,255,'+(0.55*fade)+')';
+      ctx.lineWidth=Math.max(1.4, 1.8*D());
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, rad*(0.42+age*0.08), rad*(0.3+age*0.06), clock*0.4, 0, 7); ctx.stroke();
+      for(let i=0;i<6;i++){
+        const a=o.seed+i*1.047+clock*1.4;
+        ctx.fillStyle='rgba(255,170,255,'+(0.8*fade)+')';
+        ctx.fillRect(p.x+Math.cos(a)*rad*0.46-1.5*D(), p.y+Math.sin(a)*rad*0.34-1.5*D(), 3*D(), 3*D());
+      }
       ctx.globalCompositeOperation='source-over';
     } else if(o.ty===T.boss || o.ty===T.ult){
       ctx.globalCompositeOperation='source-over';
       if(o.ty===T.boss){
-        const bg=ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad*(0.62+age*0.28));
-        bg.addColorStop(0, 'rgba(255,196,48,'+(0.78*fade)+')');
-        bg.addColorStop(0.28, 'rgba(235,78,8,'+(0.42*fade)+')');
-        bg.addColorStop(0.62, 'rgba(120,24,4,'+(0.16*fade)+')');
+        const bg=ctx.createRadialGradient(p.x, p.y, rad*0.1, p.x, p.y, rad*(0.5+age*0.22));
+        bg.addColorStop(0, 'rgba(255,210,52,'+(0.42*fade)+')');
+        bg.addColorStop(0.32, 'rgba(255,108,8,'+(0.36*fade)+')');
+        bg.addColorStop(0.68, 'rgba(150,28,2,'+(0.12*fade)+')');
         bg.addColorStop(1, 'rgba(70,12,0,0)');
-        ctx.fillStyle=bg; ctx.beginPath(); ctx.ellipse(p.x, p.y, rad*(0.42+age*0.16), rad*(0.3+age*0.12), 0, 0, 7); ctx.fill();
-        ctx.lineCap='round';
-        for(let i=0;i<16;i++){
-          const a=o.seed+i*0.39;
-          ctx.strokeStyle=i%2? 'rgba(255,168,40,'+(0.78*fade)+')' : 'rgba(255,92,16,'+(0.7*fade)+')';
-          ctx.lineWidth=Math.max(2.2, 3.1*D());
-          ctx.beginPath(); ctx.moveTo(p.x+Math.cos(a)*rad*0.08, p.y+Math.sin(a)*rad*0.04);
-          ctx.lineTo(p.x+Math.cos(a)*rad*(0.62+age*0.72), p.y+Math.sin(a)*rad*(0.34+age*0.4));
-          ctx.stroke();
-        }
+        ctx.fillStyle=bg; ctx.beginPath(); ctx.ellipse(p.x, p.y, rad*(0.4+age*0.16), rad*(0.26+age*0.1), 0, 0, 7); ctx.fill();
         for(let i=0;i<14;i++){
-          const a=o.seed+i*0.45+age*3.4;
-          const rr=rad*(0.12+age*0.42)*(0.4+0.6*((i%5)/4));
-          ctx.fillStyle=i%2? 'rgba(255,150,24,'+(0.7*fade)+')' : 'rgba(255,78,10,'+(0.62*fade)+')';
+          const a=o.seed+i*0.45+age*2.4;
+          const rr=rad*(0.14+age*0.46)*(0.28+0.72*((i%5)/4));
+          const grd=ctx.createRadialGradient(p.x+Math.cos(a)*rr, p.y+Math.sin(a)*rr*0.55-age*rad*0.1, 0, p.x+Math.cos(a)*rr, p.y+Math.sin(a)*rr*0.55, rad*0.2);
+          grd.addColorStop(0, 'rgba(255,214,64,'+(0.86*fade)+')');
+          grd.addColorStop(0.5, 'rgba(255,88,8,'+(0.5*fade)+')');
+          grd.addColorStop(1, 'rgba(120,20,0,0)');
+          ctx.fillStyle=grd;
           ctx.beginPath();
-          ctx.ellipse(p.x+Math.cos(a)*rr, p.y+Math.sin(a)*rr*0.62-age*rad*0.08, rad*0.07, rad*0.11, a, 0, 7);
+          ctx.ellipse(p.x+Math.cos(a)*rr, p.y+Math.sin(a)*rr*0.55-age*rad*0.12, rad*0.12, rad*0.2, a, 0, 7);
           ctx.fill();
         }
-        ctx.fillStyle='rgba(54,46,42,'+(0.36*fade*Math.min(1,age*2.2))+')';
-        ctx.beginPath(); ctx.ellipse(p.x, p.y-rad*(0.2+0.3*age), rad*0.38, rad*0.2, 0, 0, 7); ctx.fill();
-        for(let i=0;i<12;i++){
-          const a=o.seed+i*0.52+age*4.4;
-          ctx.fillStyle='rgba(255,140,28,'+(0.78*fade)+')';
-          ctx.fillRect(p.x+Math.cos(a)*rad*(0.2+age*0.62)-1.6*D(), p.y+Math.sin(a)*rad*0.24-age*rad*0.24, 3.2*D(), 3.2*D());
+        ctx.fillStyle='rgba(56,44,38,'+(0.28*fade*Math.min(1,age*2.2))+')';
+        ctx.beginPath(); ctx.ellipse(p.x, p.y-rad*(0.28+0.38*age), rad*0.34, rad*0.16, 0, 0, 7); ctx.fill();
+        ctx.fillStyle='rgba(42,36,32,'+(0.18*fade*Math.min(1,age*1.8))+')';
+        ctx.beginPath(); ctx.ellipse(p.x+rad*0.08, p.y-rad*(0.4+0.3*age), rad*0.22, rad*0.12, 0, 0, 7); ctx.fill();
+        for(let i=0;i<16;i++){
+          const a=o.seed+i*0.4+age*4.8;
+          ctx.fillStyle='rgba(255,156,32,'+(0.86*fade)+')';
+          ctx.fillRect(p.x+Math.cos(a)*rad*(0.18+age*0.7)-1.6*D(), p.y+Math.sin(a)*rad*0.26-age*rad*0.28, 3.4*D(), 3.4*D());
         }
+        ctx.strokeStyle='rgba(255,168,36,'+(0.92*fade)+')';
+        ctx.lineWidth=Math.max(2.6, 4.2*D()*(1-age*0.25));
+        ctx.beginPath(); ctx.ellipse(p.x, p.y, rad*(0.18+age*0.95), rad*(0.08+age*0.36), 0, 0, 7); ctx.stroke();
+        ctx.strokeStyle='rgba(255,214,90,'+(0.55*fade)+')';
+        ctx.lineWidth=Math.max(1.4, 2.0*D());
+        ctx.beginPath(); ctx.ellipse(p.x, p.y, rad*(0.1+age*0.62), rad*(0.045+age*0.22), 0, 0, 7); ctx.stroke();
       } else {
-        const ug=ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad*0.46);
-        ug.addColorStop(0, 'rgba(70,190,255,'+(0.34*fade)+')');
-        ug.addColorStop(1, 'rgba(40,40,160,0)');
-        ctx.fillStyle=ug; ctx.beginPath(); ctx.ellipse(p.x, p.y, rad*0.4, rad*0.18, 0, 0, 7); ctx.fill();
-        ctx.lineWidth=Math.max(2.2, 3*D());
-        for(let i=0;i<12;i++){
-          const a=o.seed+i*0.524+age*1.6;
-          ctx.strokeStyle=i%2? 'rgba(90,210,255,'+(0.78*fade)+')' : 'rgba(150,90,255,'+(0.7*fade)+')';
-          ctx.beginPath(); ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p.x+Math.cos(a)*rad*(0.22+age*0.78), p.y+Math.sin(a)*rad*(0.1+age*0.32));
+        const ug=ctx.createRadialGradient(p.x, p.y, rad*0.04, p.x, p.y, rad*0.7);
+        ug.addColorStop(0, 'rgba(80,230,255,'+(0.42*fade)+')');
+        ug.addColorStop(0.42, 'rgba(70,80,240,'+(0.28*fade)+')');
+        ug.addColorStop(1, 'rgba(40,30,160,0)');
+        ctx.fillStyle=ug; ctx.beginPath(); ctx.ellipse(p.x, p.y, rad*0.66, rad*0.28, 0, 0, 7); ctx.fill();
+        ctx.lineCap='round';
+        for(let i=0;i<16;i++){
+          const a=o.seed+i*0.39+age*1.7+Math.sin(o.seed+i)*0.18;
+          const grd=ctx.createLinearGradient(p.x, p.y, p.x+Math.cos(a)*rad*0.92, p.y+Math.sin(a)*rad*0.38);
+          grd.addColorStop(0, 'rgba(210,248,255,'+(0.35*fade)+')');
+          grd.addColorStop(0.38, i%2? 'rgba(20,214,255,'+(0.96*fade)+')' : 'rgba(168,72,255,'+(0.92*fade)+')');
+          grd.addColorStop(1, 'rgba(60,120,255,0)');
+          ctx.strokeStyle=grd;
+          ctx.lineWidth=Math.max(2.2, (i%3?3.2:4.6)*D());
+          ctx.beginPath(); ctx.moveTo(p.x+Math.cos(a)*rad*0.04, p.y);
+          ctx.quadraticCurveTo(p.x+Math.cos(a+0.42)*rad*(0.28+0.08*Math.sin(i)), p.y+Math.sin(a)*rad*0.18, p.x+Math.cos(a)*rad*(0.34+age*0.68), p.y+Math.sin(a)*rad*(0.14+age*0.28));
           ctx.stroke();
         }
+        ctx.strokeStyle='rgba(40,230,255,'+(0.98*fade)+')';
+        ctx.lineWidth=Math.max(3.2, 5.0*D()*(1-age*0.22));
+        ctx.beginPath(); ctx.ellipse(p.x, p.y, rad*(0.16+age*0.96), rad*(0.07+age*0.36), 0, 0, 7); ctx.stroke();
+        ctx.strokeStyle='rgba(168,86,255,'+(0.88*fade)+')';
+        ctx.lineWidth=Math.max(1.6, 2.4*D());
+        ctx.beginPath(); ctx.ellipse(p.x, p.y, rad*(0.1+age*0.72), rad*(0.045+age*0.26), 0, 0, 7); ctx.stroke();
       }
-      ctx.strokeStyle=o.ty===T.ult? 'rgba(110,220,255,'+(0.98*fade)+')' : 'rgba(255,136,24,'+(0.98*fade)+')';
-      ctx.lineWidth=Math.max(3.8, 6.8*D()*(1-age*0.35));
-      ctx.beginPath(); ctx.ellipse(p.x, p.y, rad*(0.22+age*0.98), rad*(0.11+age*0.46), 0, 0, 7); ctx.stroke();
-      ctx.strokeStyle=o.ty===T.ult? 'rgba(190,170,255,'+(0.62*fade)+')' : 'rgba(255,196,78,'+(0.62*fade)+')';
-      ctx.lineWidth=Math.max(1.6, 2.6*D());
-      ctx.beginPath(); ctx.ellipse(p.x, p.y, rad*(0.1+age*0.6), rad*(0.05+age*0.28), 0, 0, 7); ctx.stroke();
     } else if(o.ty===T.bolt){
-      const bg=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,rad*0.28);
-      bg.addColorStop(0,'rgba(230,250,255,'+(0.8*fade)+')');
-      bg.addColorStop(0.4,'rgba(80,200,255,'+(0.45*fade)+')');
-      bg.addColorStop(1,'rgba(60,40,180,0)');
-      ctx.fillStyle=bg; ctx.beginPath(); ctx.arc(p.x, p.y, rad*0.26*(1-age*0.3), 0, 7); ctx.fill();
+      const bg=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,rad*0.12);
+      bg.addColorStop(0,'rgba(220,248,255,'+(0.7*fade)+')');
+      bg.addColorStop(0.4,'rgba(70,210,255,'+(0.32*fade)+')');
+      bg.addColorStop(1,'rgba(70,40,190,0)');
+      ctx.fillStyle=bg; ctx.beginPath(); ctx.arc(p.x, p.y, rad*0.1*(1-age*0.3), 0, 7); ctx.fill();
+      ctx.strokeStyle='rgba(150,90,255,'+(0.55*fade)+')';
+      ctx.lineWidth=Math.max(1.1, 1.4*D());
+      for(let i=0;i<7;i++){
+        const a=o.seed+i*0.9+age*8;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x+Math.cos(a)*rad*0.34, p.y+Math.sin(a)*rad*0.28);
+        ctx.stroke();
+      }
     } else if(o.ty===T.death){
       ctx.globalCompositeOperation='source-over';
-      const dg=ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad*0.56);
-      dg.addColorStop(0, 'rgba(255,168,32,'+(0.92*fade)+')');
-      dg.addColorStop(0.4, 'rgba(255,78,10,'+(0.55*fade)+')');
-      dg.addColorStop(1, 'rgba(180,40,6,0)');
-      ctx.fillStyle=dg; ctx.beginPath(); ctx.arc(p.x, p.y, rad*0.34*(1-age*0.16), 0, 7); ctx.fill();
-      ctx.strokeStyle='rgba(255,132,22,'+(0.94*fade)+')'; ctx.lineWidth=3.2*D();
-      ctx.beginPath(); ctx.arc(p.x, p.y, rad*(0.3+age*0.62), 0, 7); ctx.stroke();
-      ctx.fillStyle='rgba(72,64,58,'+(0.38*fade*Math.min(1,age*2.4))+')';
-      ctx.beginPath(); ctx.ellipse(p.x, p.y-rad*0.28*age, rad*0.28, rad*0.16, 0, 0, 7); ctx.fill();
-      for(let i=0;i<11;i++){
-        const a=o.seed+i*0.57+age*5.2;
-        ctx.fillStyle='rgba(255,132,24,'+(0.82*fade)+')';
-        ctx.fillRect(p.x+Math.cos(a)*rad*(0.16+age*0.5), p.y+Math.sin(a)*rad*0.24-age*rad*0.32, 3*D(), 3*D());
+      const dg=ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad*0.62);
+      dg.addColorStop(0, 'rgba(255,236,110,'+(0.98*fade*(1-age*0.2))+')');
+      dg.addColorStop(0.28, 'rgba(255,128,16,'+(0.78*fade)+')');
+      dg.addColorStop(1, 'rgba(190,42,4,0)');
+      ctx.fillStyle=dg; ctx.beginPath(); ctx.arc(p.x, p.y, rad*0.4*(1-age*0.16), 0, 7); ctx.fill();
+      ctx.strokeStyle='rgba(255,176,48,'+(0.9*fade)+')';
+      ctx.lineWidth=Math.max(1.6, 2.2*D());
+      ctx.beginPath(); ctx.arc(p.x, p.y, rad*(0.18+age*0.55), 0, 7); ctx.stroke();
+      ctx.fillStyle='rgba(54,46,42,'+(0.46*fade*Math.min(1,age*2.6))+')';
+      ctx.beginPath(); ctx.ellipse(p.x, p.y-rad*(0.18+0.42*age), rad*0.32, rad*0.18, 0, 0, 7); ctx.fill();
+      ctx.fillStyle='rgba(36,32,30,'+(0.28*fade*Math.min(1,age*2))+')';
+      ctx.beginPath(); ctx.ellipse(p.x+rad*0.06, p.y-rad*(0.28+0.36*age), rad*0.2, rad*0.12, 0, 0, 7); ctx.fill();
+      for(let i=0;i<14;i++){
+        const a=o.seed+i*0.48+age*6.4;
+        ctx.fillStyle='rgba(255,148,28,'+(0.9*fade)+')';
+        ctx.fillRect(p.x+Math.cos(a)*rad*(0.14+age*0.62)-1.4*D(), p.y+Math.sin(a)*rad*0.22-age*rad*0.4, 3.2*D(), 3.2*D());
       }
     } else {
       ctx.fillStyle='rgba(255,200,120,'+(0.35*fade)+')';
@@ -1036,9 +1122,9 @@ function drawFallback(list, bolts){
   ctx.lineCap='round'; ctx.lineJoin='round';
   for(const b of bolts){
     ctx.lineJoin='miter'; ctx.lineCap='butt';
-    ctx.strokeStyle='rgba(78,42,230,'+(0.42*b.fade)+')'; ctx.lineWidth=(b.w||2)*3.2;
+    ctx.strokeStyle='rgba(78,36,230,'+(0.42*b.fade)+')'; ctx.lineWidth=(b.w||2)*3.4;
     ctx.beginPath(); ctx.moveTo(b.pts[0], b.pts[1]); for(let i=2;i<b.pts.length;i+=2) ctx.lineTo(b.pts[i], b.pts[i+1]); ctx.stroke();
-    ctx.strokeStyle='rgba(70,220,255,'+(0.95*b.fade)+')'; ctx.lineWidth=(b.w||2)*1.15;
+    ctx.strokeStyle='rgba(70,220,255,'+(0.95*b.fade)+')'; ctx.lineWidth=(b.w||2)*1.25;
     ctx.beginPath(); ctx.moveTo(b.pts[0], b.pts[1]); for(let i=2;i<b.pts.length;i+=2) ctx.lineTo(b.pts[i], b.pts[i+1]); ctx.stroke();
     ctx.strokeStyle='rgba(240,252,255,'+(0.98*b.fade)+')'; ctx.lineWidth=Math.max(1.2, (b.w||2)*0.4);
     ctx.stroke();
@@ -1046,7 +1132,7 @@ function drawFallback(list, bolts){
   for(const p of SPARKS){
     const q=proj(p.z,p.x,p.h), a=Math.max(0,p.life/p.max);
     ctx.fillStyle='rgba('+(p.col[0]*255|0)+','+(p.col[1]*255|0)+','+(p.col[2]*255|0)+','+a+')';
-    ctx.fillRect(q.x-1.4*D(), q.y-1.4*D(), 2.8*D(), 2.8*D());
+    ctx.fillRect(q.x-1.1*D(), q.y-1.1*D(), 2.2*D(), 2.2*D());
   }
   if(flash){
     const k=1-flash.t/flash.dur;

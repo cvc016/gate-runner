@@ -69,8 +69,8 @@ async function pixelStats(page, pngBuf) {
 }
 
 const WAIT = {
-  gate_good: 160, gate_bad: 160, fireball: 520, lightning: 240, arcane: 740,
-  death: 80, boss_death: 300, shield: 180, ult: 280,
+  gate_good: 150, gate_bad: 150, fireball: 500, lightning: 230, arcane: 680,
+  death: 80, boss_death: 280, shield: 170, ult: 260,
 };
 
 async function shotPage(browser, base, label, viewport, kinds, extraQuery) {
@@ -112,6 +112,12 @@ async function shotPage(browser, base, label, viewport, kinds, extraQuery) {
         G.z = 16; G.x = 0; G.army = 90; G.state = 'run';
         if (G.lv && G.lv.rows) G.lv.rows.forEach((r) => { if (r.z < G.z + 3) r.done = 1; });
         if (G.lv && G.lv.chest) G.lv.chest.hp = 0;
+        G.units = G.units || [];
+        if (G.units.filter((u) => !u.dead && u.z > G.z + 8).length < 6) {
+          for (let i = 0; i < 12; i++) {
+            G.units.push({ id: 9000 + i, z: G.z + 13 + i * 1.05, x: (i % 5 - 2) * 0.22, w: 1, type: 'zombie', hp: 40, maxHp: 40, sp: 0, ph: i * 0.4, big: 1, hitR: 0.35 });
+          }
+        }
         window.__vfxLock = { z: 16, x: 0, army: 90 };
         window.__vfxStep = function (sec) {
           const n = Math.max(1, Math.round((sec || 0.2) * 60));
@@ -203,14 +209,39 @@ async function shotPage(browser, base, label, viewport, kinds, extraQuery) {
     });
     await page.evaluate((k) => window.__vfxTrigger && window.__vfxTrigger(k), kind);
     const stepped = await page.evaluate((ms) => {
-      if (window.__vfxStep) { window.__vfxStep(ms / 1000); return true; }
-      return false;
+      if (typeof window.__update === 'function' && window.__vfxStep) { window.__vfxStep(ms / 1000); return true; }
+      // main 沒有 window.__update：手動推進 FX 與粒子，避免特效停在第 0 幀。
+      const G = window.__G && window.__G();
+      const FX = window.FX;
+      if (!G || !FX) return false;
+      const n = Math.max(1, Math.round((ms / 1000) * 60));
+      const dt = 1 / 60;
+      for (let i = 0; i < n; i++) {
+        if (FX.update) FX.update(dt);
+        if (G.parts) {
+          for (let p = G.parts.length - 1; p >= 0; p--) {
+            const q = G.parts[p];
+            q.life = (q.life == null ? 0.6 : q.life) - dt;
+            if (q.life <= 0) { G.parts.splice(p, 1); continue; }
+            q.x = (q.x || 0) + (q.vx || 0) * dt;
+            q.z = (q.z || 0) + (q.vz || 0) * dt;
+            q.h = (q.h || 0) + (q.vh || 0) * dt;
+          }
+        }
+        const L = window.__vfxLock;
+        if (L) { G.z = L.z; G.x = L.x; G.army = L.army; G.state = 'run'; }
+      }
+      G.frozen = true;
+      return true;
     }, WAIT[kind] || 200);
-    if (!stepped) await page.waitForTimeout(WAIT[kind] || 200);
+    if (!stepped) {
+      await page.evaluate(() => { const G = window.__G && window.__G(); if (G) G.frozen = false; });
+      await page.waitForTimeout(WAIT[kind] || 200);
+    }
     await page.evaluate(() => { const G = window.__G && window.__G(); if (G) G.frozen = true; });
     await page.waitForTimeout(80);
     const file = path.join(OUT, `${label}_${viewport.width}x${viewport.height}_${kind}.png`);
-    const buf = await page.screenshot({ path: file, type: 'png', timeout: 45000 });
+    const buf = await page.screenshot({ path: file, type: 'png', timeout: 180000 });
     const stats = await pixelStats(page, buf);
     stats.bytes = buf.length;
     stats.file = file;
@@ -247,7 +278,7 @@ async function contactSheet(browser, title, rows, outPath) {
       const b64 = fs.readFileSync(f).toString('base64');
       return `<img src="data:image/png;base64,${b64}" />`;
     }).join('');
-    return `<section><h2>${row.label}</h2><div class="pair">${imgs}</div></section>`;
+    return `<section><h2>${row.label}</h2><div class="cap"><span>Before (main)</span><span>After (PR #1)</span></div><div class="pair">${imgs}</div></section>`;
   }).join('');
   await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>
     body{margin:0;background:#111;color:#fff;font-family:sans-serif}
@@ -259,7 +290,6 @@ async function contactSheet(browser, title, rows, outPath) {
     .cap span{width:680px}
   </style></head><body>
   <h1>${title}</h1>
-  <div class="cap"><span>Before (main)</span><span>After (PR #1)</span></div>
   ${cells}
   </body></html>`);
   await page.waitForTimeout(200);

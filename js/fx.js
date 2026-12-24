@@ -189,7 +189,7 @@ function hitFx(kind,x,z,evo,miss){ const m=evo?1.6:1, n=miss?0.4:1, lite=vfxOn()
   case 'saw': for(let i=0;i<8*n;i++){ const p=P('spark',x,z,0.3,R_(0.8),R_(6),1+Math.random()*3,0.28,7,'#fff6a0',6); if(p) p.vr=0; } P('slash',x,z,0.3,0,0,0,0.22,13*m,evo?'#ff5a3a':'#d0d6de'); break;
   case 'fireball': if(!lite){ P('flash',x,z,0.35,0,0,0,0.3,55*m,'#ffb020'); P('ring',x,z,0.2,0,0,0,0.32,0.24*m,'#ff6a1a'); } for(let i=0;i<(lite?4:8)*n;i++) P('ember',x,z,0.3,R_(0.9),R_(6),2+Math.random()*4,0.55,6,'#ff7a1a',9); break;
   case 'ice': P('flash',x,z,0.3,0,0,0,0.25,40*m,'#8ff0ff'); P('ring',x,z,0.15,0,0,0,0.35,0.2*m,'#e8fbff'); for(let i=0;i<7*n;i++) P('shard',x,z,0.45,R_(0.7),R_(5),2+Math.random()*3,0.5,7*m,'#bff4ff',9); break;
-  case 'lightning': if(!lite) P('flash',x,z,0.4,0,0,0,0.2,34*m,'#c8f6ff'); for(let i=0;i<(lite?4:8)*n;i++){ const p=P('spark',x,z,0.4,R_(0.7),R_(6),R_(3),0.25,7,i%2?'#f4ffff':'#9ad4ff'); if(p) p.vr=0; } break;
+  case 'lightning': if(!lite) P('flash',x,z,0.4,0,0,0,0.2,34*m,'#c8f6ff'); for(let i=0;i<(lite?2:8)*n;i++){ const p=P('spark',x,z,0.4,R_(0.7),R_(6),R_(3),0.22,lite?4:7,i%2?'#d8fbff':'#7ec8ff'); if(p) p.vr=0; } break;
   default: if(!lite){ P('flash',x,z,0.3,0,0,0,0.24,34,VCOL[kind]||'#ffffff'); P('ring',x,z,0.2,0,0,0,0.28,0.16,VCOL[kind]||'#ffffff'); } }
 }
 // ---------- 子彈池 ----------
@@ -269,7 +269,7 @@ function impact(e){ const m=e.evo?1.35:1, T=e.tg;
   switch(e.type){
   case 'fireball': for(const g of T.slice(0,4)){ decal('scorch',g.x,g.z,AR.fireball[0]*m*0.45,AR.fireball[1]*m*0.45,1.1); if(!vfxOn()) P('flash',g.x,g.z,0.4,0,0,0,0.22,42*m,'#ffb020'); for(let i=0;i<(vfxOn()?4:8)*m;i++) P('ember',g.x,g.z,0.3,R_(0.8),R_(6),2+Math.random()*4,0.5,5,'#ff7a1a',9); } break;
   case 'ice': for(const g of T.slice(0,5)){ decal('frost',g.x,g.z,AR.ice[0]*m,AR.ice[1]*m,1.6); P('ring',g.x,g.z,0.1,0,0,0,0.35,AR.ice[0]*m,'#e8fbff'); for(let i=0;i<10*m;i++) P('shard',g.x,g.z,0.5,R_(0.7),R_(6),2+Math.random()*3,0.6,8*m,Math.random()<0.5?'#bff4ff':'#ffffff',10); } break;
-  case 'lightning': for(const g of T.slice(0,12)){ for(let i=0;i<4;i++){ const p=P('spark',g.x,g.z,0.4,R_(0.6),R_(5),R_(3),0.22,6,i%2?'#f4ffff':'#9ad8ff'); if(p) p.vr=0; } if(!vfxOn()) P('flash',g.x,g.z,0.4,0,0,0,0.18,36,'#b8f4ff'); } break;
+  case 'lightning': for(const g of T.slice(0,12)){ for(let i=0;i<(vfxOn()?2:4);i++){ const p=P('spark',g.x,g.z,0.4,R_(0.6),R_(5),R_(3),0.2,vfxOn()?4:6,i%2?'#d4f8ff':'#7ec4ff'); if(p) p.vr=0; } if(!vfxOn()) P('flash',g.x,g.z,0.4,0,0,0,0.18,36,'#b8f4ff'); } break;
   case 'arcane': case 'missile': case 'boomerang': case 'saw': for(const g of T.slice(0,8)) hitFx(e.type,g.x,g.z,e.evo); break;
   case 'poison': { const g=T[0]; if(g) decal('toxic',g.x,g.z,AR.poison[0]*m,AR.poison[1]*m,1.6); break; }
   case 'meteor': { const g=T[0]; if(!g) break; decal('crater',g.x,g.z,AR.meteor[0]*m*0.8,AR.meteor[1]*m*0.8,3); for(let i=0;i<14*m;i++) P('debris',g.x+R_(0.1),g.z+R_(1),0.3,R_(1.2),R_(10),3+Math.random()*5,0.9,7*m,Math.random()<0.5?'#6a3a1a':'#8a5a2a',14); for(let i=0;i<12*m;i++) P('ember',g.x,g.z,0.3,R_(1),R_(8),3+Math.random()*5,0.7,7,'#ff5a1a',10); for(let i=0;i<6;i++) P('dust',g.x+R_(0.3),g.z+R_(3),0.2,R_(0.3),R_(2),0.6,1.0,40*m,'#a07050'); break; }
