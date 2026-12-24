@@ -180,8 +180,9 @@ async function shotPage(browser, base, label, viewport, kinds, extraQuery) {
         return true;
       }
       if (kind === 'death') {
-        (G.units || []).slice(0, 6).forEach((u) => { if (!u.dead) { u.dead = 1; FX.pop(u.x, u.z, '#7dff6a', 1); } });
-        if (!G.units || !G.units.length) { FX.pop(x, z + 6, '#7dff6a', 1); FX.pop(x + 0.2, z + 7, '#ffffff', 0); }
+        const dying = foes.length ? foes.slice(0, 6) : (G.units || []).filter((u) => !u.dead && u.z > z + 8).slice(0, 6);
+        dying.forEach((u) => { if (!u.dead) { u.dead = 1; FX.pop(u.x, u.z, '#7dff6a', 1); } });
+        if (!dying.length) { FX.pop(x, z + 12, '#7dff6a', 1); FX.pop(x + 0.2, z + 13, '#ffffff', 0); }
         return true;
       }
       if (kind === 'boss_death') {
@@ -194,7 +195,7 @@ async function shotPage(browser, base, label, viewport, kinds, extraQuery) {
         else FX.screenFlash('#9fd0ff', 0.12);
         return true;
       }
-      if (kind === 'ult') { FX.ult('storm'); FX.screenFlash('#8fd4ff', 0.14); return true; }
+      if (kind === 'ult') { FX.ult('storm'); return true; }
       return false;
     };
   });
@@ -328,7 +329,7 @@ async function main() {
   report.fallback.desktop = await shotPage(browser, `http://127.0.0.1:${PORT_A}`, 'fallback_desktop', viewports[0], kinds, '&vfxgl=0');
   report.fallback.mobile = await shotPage(browser, `http://127.0.0.1:${PORT_A}`, 'fallback_mobile', viewports[1], kinds, '&vfxgl=0');
 
-  report.webgl2Active = !!(report.after.desktop.info && report.after.desktop.info.webgl2);
+  report.webgl2Active = !!(report.after.desktop.info && report.after.desktop.info.webgl2) && !!(report.after.mobile.info && report.after.mobile.info.webgl2);
   report.webgl2 = {
     desktop: report.after.desktop.info && report.after.desktop.info.gl,
     mobile: report.after.mobile.info && report.after.mobile.info.gl,

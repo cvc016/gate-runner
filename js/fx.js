@@ -369,7 +369,7 @@ function drawUlts(dt){ if(!ults.length) return; const W=ctx.canvas.width, H=ctx.
     case 'meteor': { const gr=ctx.createLinearGradient(0,0,0,H); gr.addColorStop(0,`rgba(255,50,10,${0.22*a})`); gr.addColorStop(0.55,`rgba(255,120,30,${0.08*a})`); gr.addColorStop(1,`rgba(120,20,0,${0.14*a})`); ctx.fillStyle=gr; ctx.fillRect(0,0,W,H);
       for(let j=0;j<16;j++){ const tt=(u.t*1.3+((j*0.37+u.seed)%1))%1, x=W*(0.1+((j*37)%100)/100*1.1)-tt*W*0.45, y=-H*0.08+tt*H*0.95, r=(9+(j*13)%9)*D;
         ctx.globalAlpha=0.75*a; ctx.strokeStyle='#ffb020'; ctx.lineWidth=r*1.1; ctx.beginPath(); ctx.moveTo(x+W*0.11,y-H*0.22); ctx.lineTo(x,y); ctx.stroke(); ctx.strokeStyle='#fff3c0'; ctx.lineWidth=r*0.4; ctx.stroke(); gl('#ff5a1a',x,y,r*3.2,a); ctx.globalAlpha=a; ctx.fillStyle='#4a2010'; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); ctx.strokeStyle='#ffd27a'; ctx.lineWidth=2*D; ctx.stroke(); } break; }
-    case 'storm': { const vfxOn=root.VFXpro&&root.VFXpro.getQuality&&root.VFXpro.getQuality()!=='off'; if(vfxOn){ ctx.globalAlpha=0.26*a; ctx.fillStyle='#0c1430'; ctx.fillRect(0,0,W,H); break; } ctx.globalAlpha=0.16*a; ctx.fillStyle='#0c1430'; ctx.fillRect(0,0,W,H); const fl=Math.floor(u.t*11);
+    case 'storm': { const vfxOn=root.VFXpro&&root.VFXpro.getQuality&&root.VFXpro.getQuality()!=='off'; if(vfxOn){ ctx.globalAlpha=0.24*a; ctx.fillStyle='#0c1430'; ctx.fillRect(0,0,W,H); break; } ctx.globalAlpha=0.16*a; ctx.fillStyle='#0c1430'; ctx.fillRect(0,0,W,H); const fl=Math.floor(u.t*11);
       ctx.beginPath(); for(let j=0;j<5;j++){ let x=W*(0.12+((j*0.29+fl*0.137+u.seed)%1)*0.76), y=H*0.18; const yE=H*(0.42+((j*0.21+fl*0.07)%0.28)); ctx.moveTo(x,y); while(y<yE){ y+=H*0.045; x+=Math.sin(j*9.1+y*0.05+fl*3.3)*W*0.035; ctx.lineTo(x,y); } }
       ctx.globalAlpha=0.4*a; ctx.strokeStyle='#3a2a8a'; ctx.lineWidth=8*D; ctx.stroke(); ctx.globalAlpha=0.75*a; ctx.strokeStyle='#7ad8ff'; ctx.lineWidth=4*D; ctx.stroke(); ctx.globalAlpha=0.85*a; ctx.strokeStyle='#e8fbff'; ctx.lineWidth=1.8*D; ctx.stroke(); break; }
     case 'blizzard': { ctx.globalAlpha=0.12*a; ctx.fillStyle='#bff0ff'; ctx.fillRect(0,0,W,H); ctx.globalAlpha=1; const gr=ctx.createRadialGradient(cx,H/2,Math.min(W,H)*0.25,cx,H/2,Math.max(W,H)*0.65); gr.addColorStop(0,'rgba(230,250,255,0)'); gr.addColorStop(1,`rgba(230,250,255,${0.28*a})`); ctx.fillStyle=gr; ctx.fillRect(0,0,W,H);
@@ -397,7 +397,8 @@ function drawPops(dt){ ctx.globalCompositeOperation='lighter'; for(let i=pops.le
     const W=ctx.canvas.width, H=ctx.canvas.height, rgb=flash.col;
     const g=ctx.createRadialGradient(W*0.5,H*0.48,Math.min(W,H)*0.2,W*0.5,H*0.48,Math.max(W,H)*0.72);
     g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1, rgb);
-    ctx.globalAlpha=a; ctx.fillStyle=g; ctx.fillRect(0,0,W,H); ctx.globalAlpha=1; } } }
+    ctx.globalCompositeOperation='source-over';
+    ctx.globalAlpha=Math.min(0.22,a); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); ctx.globalAlpha=1; } } }
 const FX={ pop, screenFlash, setBulletSize(s){ BSZ=Math.max(1,Math.min(2.6,s||1)); }, init(o){ ctx=o.ctx; proj=o.proj; getG=o.getG; }, setD(d){ D=d; },
   setLod(n){ LOD=n; PCAP=n>=2?90:n===1?150:MAXP; }, ETYPES, drawCharger, bullet, fireGun, cast, collide, inRadius, drawZombie, zombieSprite, spr, drawSheet, bullets, effects,
   VCOL, wcol, hitFx, ult, sawPos, _vfxP:P, get ultsActive(){ return ults.map(u=>u.k+':'+u.t.toFixed(2)); }, get ultList(){ return ults; }, drawDecals:()=>drawDecals(0),
