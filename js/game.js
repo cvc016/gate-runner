@@ -10,6 +10,7 @@ let QD=2; // 自適應解析度上限（FPS 低時自動降到 1.5 / 1.0）
 function resize(){ const r=cv.getBoundingClientRect(); D=Math.min(devicePixelRatio||1,QD); if(window.FX) FX.setD(D); W=cv.width=r.width*D; H=cv.height=r.height*D; }
 addEventListener('resize',resize); resize();
 FX.init({ctx,proj:(z,x,h)=>proj(z,x,h),getG:()=>G}); FX.setD(D);
+if(window.VFXpro) VFXpro.init({ctx,proj:(z,x,h)=>proj(z,x,h),getG:()=>G,getD:()=>D});
 // ---- 主題（每階輪替）----
 const THEME={
  grass:{name:'草原',sky:['#4fb3ff','#bfe9ff'],sun:'#fff3b0',hill:'#5fbf5a',ground:['#59b94f','#3f9a3d'],track:['#e8d6a8','#cdb47c'],curb:['#ffffff','#ff5b5b'],deco:'tree'},
@@ -123,8 +124,8 @@ function applyGate(r){ let g=rowGates(r)[laneOf(r)]; const before=G.army, s=G.st
     else if(s.goldGate&&rolls[2]!==undefined&&rolls[2]<0.3){ G.coins+=Math.round(Combat.gateValue(g)/2)+2; float('點金：負面→金幣','#ffd23f',G.z+3); }
     else if(s.badMul===0||(s.noDiv&&g.op==='÷')) synFx('holy'); }
   const d=G.army-before, ok=d>=0; float((ok?'+':'')+Combat.fmt(d), ok?'#7dff7d':'#ff6060', G.z+2, G.x, true);
-  if(ok){ G.combo++; SFX.good(G.combo); G.pop=1; burst(G.z+1.5,G.x,'#7df9ff',16,1.2,0.8); if(G.combo>=3) banner('連擊 COMBO x'+G.combo+'!','#7dffb0'); }
-  else { G.combo=0; SFX.bad(); shake(8); burst(G.z+1.5,G.x,'#ff5050',12); } }
+  if(ok){ G.combo++; SFX.good(G.combo); G.pop=1; burst(G.z+1.5,G.x,'#7df9ff',16,1.2,0.8); if(FX.gateBurst) FX.gateBurst(G.x,G.z+1.5,true,Math.min(3,G.combo/3)); if(G.combo>=3) banner('連擊 COMBO x'+G.combo+'!','#7dffb0'); }
+  else { G.combo=0; SFX.bad(); shake(8); burst(G.z+1.5,G.x,'#ff5050',12); if(FX.gateBurst) FX.gateBurst(G.x,G.z+1.5,false,1); } }
 // ===== v0.7 石頭門／特殊門（DESIGN-v7-special-gates-zh-TW.md §1–§5） =====
 const SGT=()=>CONFIG.v7.stoneGate;
 function sgOn(k){ return !!(G&&G.sg&&G.sg[k]>0); }
@@ -146,7 +147,7 @@ function tapStone(t){ const g=t.g; if(g.broken||!G) return; const now=performanc
   burst(t.r.z,(-1+2*(t.i+0.5)/rowGates(t.r).length)+rowOffset(t.r),'#9a9a9a',8,1.2,0.6); SFX.hit(); try{ navigator.vibrate&&navigator.vibrate(10); }catch(e){}
   if(g.tapsLeft<=0){ g.broken=1; const d=Special.BY[g.sp]; burst(t.r.z,G.x,'#c8c8c8',24,2,0.8); SFX.chest(); shake(6); float('🪨 碎了！'+d.icon+' '+d.name,d.good?'#7dffb0':'#ff8080',t.r.z,undefined,true); sgToast(g.sp); if(!G.sgFirstBreak){ G.sgFirstBreak=1; tip('g_stone2'); } } }
 function applyStone(g){ const s=G.st, tier=G.lv.tier||0;
-  if(!g.broken){ if(G.sg&&G.sg.shieldN>0){ G.sg.shieldN--; float('護盾擋下石門！','#9fd0ff',G.z+2,G.x,true); burst(G.z+1.5,G.x,'#9fd0ff',16); return; }
+  if(!g.broken){ if(G.sg&&G.sg.shieldN>0){ G.sg.shieldN--; float('護盾擋下石門！','#9fd0ff',G.z+2,G.x,true); burst(G.z+1.5,G.x,'#9fd0ff',16); if(FX.shieldBurst) FX.shieldBurst(G.x,G.z+1.5); return; }
     const p=Special.penalty(G.army,tier,s.armor,g.taps-g.tapsLeft>=g.taps/2,g.hard); G.army=Math.max(1,G.army-p.loss); G.sgStun=Math.max(G.sgStun||0,p.stun); float('🪨 撞上石門 -'+Combat.fmt(p.loss),'#ff6060',G.z+2,G.x,true); burst(G.z+1.5,G.x,'#8a8a8a',24,1.6); SFX.bad(); shake(10); G.combo=0; return; }
   sgApply(g.sp); }
 function sgApply(k){ const d=Special.BY[k], s=G.st, tier=G.lv.tier||0, base=Special.reinforceAdd(tier,s.addMul); if(!d) return; if(!G.sg) sgReset(); if(d.sec) G.sg[k]=d.sec;
@@ -185,8 +186,8 @@ function sgHud(){ if(!G||!G.sg) return;
 window.__grSgApply=k=>{ if(G&&G.lv) sgApply(k); }; /* 除錯／QA 用 */
 window.__grStoneTargets=()=>stoneTargets().map(t=>{ const b=cv.getBoundingClientRect(); return {x:b.left+t.rect.x+t.rect.w/2,y:b.top+t.rect.y+t.rect.h/2,left:t.g.tapsLeft,z:t.r.z-G.z,sp:t.g.sp}; });
 function critMult(){ return rnd()<G.st.crit?G.st.critMul:1; }
-function fight(e){ const s=G.st; if(sgOn('invis')){ e.passed=1; float('👻 穿過！','#d9c2ff',e.z,e.x); return; } if(G.sg&&G.sg.shieldN>0){ G.sg.shieldN--; float('護盾!','#9fd0ff'); burst(e.z,e.x,'#9fd0ff',20); e.count=0; return; }
-  if(G.shields>0){ G.shields--; float('護盾!','#6cf'); synFx('phalanx'); burst(e.z,e.x,'#6cf',20); e.count=0; return; }
+function fight(e){ const s=G.st; if(sgOn('invis')){ e.passed=1; float('👻 穿過！','#d9c2ff',e.z,e.x); return; }   if(G.sg&&G.sg.shieldN>0){ G.sg.shieldN--; float('護盾!','#9fd0ff'); burst(e.z,e.x,'#9fd0ff',20); if(FX.shieldBurst) FX.shieldBurst(e.x,e.z); e.count=0; return; }
+  if(G.shields>0){ G.shields--; float('護盾!','#6cf'); synFx('phalanx'); burst(e.z,e.x,'#6cf',20); if(FX.shieldBurst) FX.shieldBurst(e.x,e.z); e.count=0; return; }
   const m=critMult(); if(m>1) synFx('sniper'); if(s.rage&&G.army<20) synFx('berserk'); if(s.vamp>0) synFx('hydra'); const loss=Combat.fightLoss(e,s,G.army,m); G.army-=loss; G.army+=Math.round(e.count*s.vamp);
   float('-'+Combat.fmt(loss),'#ff6060'); if(m>1) float('爆擊!','#ffd23f',G.z+3,e.x); burst(e.z,e.x,'#e23b3b',26,1.5); burst(e.z,e.x,'#2f7bff',14,1.2); SFX.clash(); shake(10); e.count=0; }
 function checkDead(){ if(G.army<=0){ if(G.revive>0){G.revive--; G.army=G.st.reviveN; float('復活!','#ffd23f'); banner('不死鳥復活！'); synFx('phoenix'); return false;} lose(); return true;} return false; }
@@ -400,20 +401,20 @@ function update(dt){
     { const sm=zombiesNear(1)[0]; gunVisual(dt,sm&&sm.z<L.boss.z-3?{x:sm.x,z:sm.z}:{x:0,z:L.boss.z}); } tickCollide();
     // QTE 進行中：慢動作，等結果
     let qteRes=undefined;
-    if(G.qte){ G.slow=Math.max(G.slow,0.05); if(G.qte.done){ qteRes=!!G.qte.ok; if(G.qte.ok){ if(G.E) G.E.qte++; banner('BREAK！','#ffd23f',3); FX.screenFlash('#fff',0.5); shake(20); SFX.win(); } G.qte=null; B.qteDone=1; B.qteOk=qteRes; B.qtePending=0; } }
+    if(G.qte){ G.slow=Math.max(G.slow,0.05); if(G.qte.done){ qteRes=!!G.qte.ok; if(G.qte.ok){ if(G.E) G.E.qte++; banner('BREAK！','#ffd23f',3); FX.screenFlash('#fff',0.5); if(FX.bossImpact) FX.bossImpact('qte'); shake(20); SFX.win(); } G.qte=null; B.qteDone=1; B.qteOk=qteRes; B.qtePending=0; } }
     const bA0_=B.army; let res=Combat.bossStep(B,dt,s,L.tier,side=>side<0?G.x<0.1:G.x>-0.1,L.boss,qteRes); if(G.endless&&B.army<bA0_){ const E_=CONFIG.v6.endless; if(!B.eArmy0) B.eArmy0=Math.max(1,bA0_); const lim=B.eArmy0*E_.bossLossSoft; let l=bA0_-B.army; const over=Math.max(0,(B.eLoss||0)+l-lim); l-=over*(1-E_.bossLossSoftMul); B.eLoss=(B.eLoss||0)+l; B.army=bA0_-l; if(res==='lose'&&B.army>0) res=null; } /* v0.6.3：無盡 Boss 波扣兵超過波初兵力 45% 後，傷害只剩 20%（目標單一 Boss 波最多約 60%） */ G.army=B.army;
     for(const e of B.events){
       if(e.type==='dmg'){ /* v0.6：傷害數字在命中位置（hitBoss/bossDmgTick） */ }
       if(e.type==='lock'){ banner('🛡 鎖血！完成 QTE 或清光小兵','#9fe8ff',3); FX.screenFlash('#9fe8ff',0.35); shake(14); SFX.warn(); tip('lock'); }
-      if(e.type==='unlock'){ banner(e.why==='qte'?'護盾破碎！BREAK':'護盾解除！','#ffd23f',2); FX.screenFlash('#ffffff',0.4); burst(L.boss.z,0,'#9fe8ff',60,2.5,1.5); shake(16); SFX.win&&SFX.win(); G.units.forEach(u=>{ if(u.lockAdd) u.lockAdd=0; }); }
+      if(e.type==='unlock'){ banner(e.why==='qte'?'護盾破碎！BREAK':'護盾解除！','#ffd23f',2); FX.screenFlash('#ffffff',0.4); burst(L.boss.z,0,'#9fe8ff',60,2.5,1.5); if(FX.bossImpact) FX.bossImpact('unlock'); shake(16); SFX.win&&SFX.win(); G.units.forEach(u=>{ if(u.lockAdd) u.lockAdd=0; }); }
       if(e.type==='tele'){ SFX.warn(); }
       if(e.type==='ultTele'){ SFX.warn(); banner('⚠ BOSS 大招蓄力！','#ff4040',2); FX.screenFlash('#ff4040',0.25); shake(10);
         if(!G.qte&&window.QTE){ B.ultIdx=(B.ultIdx||0)+1; const kind=QTE.pick(G.seed||1,G.level,B.ultIdx); B.qteTime=e.dur;
           B.qtePending=1; tip('q_'+kind,()=>{ G.qte=QTE.make(kind,G.level,ok=>{}); }); } }
       if(e.type==='ultBreak'){ float('BREAK！','#ffd23f',L.boss.z,0,true); B.vuln=3; }
       if(e.type==='immune'){ immuneFx(L.boss.z,G.bdX||0,'IMMUNE'); }
-      if(e.type==='ultHit'){ synFx('frostfire'); SFX.slam(); shake(32); float('大招 -'+Combat.fmt(e.v),'#ff2040',G.z+2,0,true); burst(G.z+3,0,'#ff4040',50,2.5); FX.screenFlash('#ff2040',0.4); }
-      if(e.type==='slam'){ synFx('frostfire'); SFX.slam(); shake(28); G.stop=0.08; float('重擊 -'+Combat.fmt(e.v),'#ff4040'); burst(G.z+3,e.side*0.5,'#ffb347',40,2.2); }
+      if(e.type==='ultHit'){ synFx('frostfire'); SFX.slam(); shake(32); float('大招 -'+Combat.fmt(e.v),'#ff2040',G.z+2,0,true); burst(G.z+3,0,'#ff4040',50,2.5); FX.screenFlash('#ff2040',0.4); if(FX.bossImpact) FX.bossImpact('ult'); }
+      if(e.type==='slam'){ synFx('frostfire'); SFX.slam(); shake(28); G.stop=0.08; float('重擊 -'+Combat.fmt(e.v),'#ff4040'); burst(G.z+3,e.side*0.5,'#ffb347',40,2.2); if(FX.bossImpact) FX.bossImpact('slam'); }
       if(e.type==='dodge'){ float('閃避!','#7dffb0'); SFX.slam(); shake(10); burst(G.z+3,e.side*0.5,'#ffb347',30,2); }
       if(e.type==='summon'){ const n=clamp(Math.round(e.v),1,40); for(let i=0;i<n;i++){ const u=spawnZ(L.boss.z-2-rnd()*3,(i/(n-1||1)-0.5)*1.8,e.v/n,2.4,'zombie'); if(u){ u.cos=1; if(e.hp){ u.hp=u.maxHp=e.hp; } if(e.lock) u.lockAdd=1; } } float('召喚小兵 x'+n,'#ff9a3c',L.boss.z,0,true); }
     }
@@ -466,7 +467,8 @@ $('bTutReplay').onclick=()=>{ Tips.setTutDone(localStorage,false); SFX.init(); s
 /* v0.7：Boss 擊敗演出（js/bossdeath.js，規格 game-assets/BOSS-DEATH-zh-TW.md：中 Boss 1600ms、關底 2800ms；點一下跳過）。期間玩家無敵、不能操作；timeScale 只套在遊戲世界 */
 function bossDeathStart(){ const L=G.lv, fin=!!L.boss.boss; G.state='bossdeath'; G.banner=null; if(G.qte&&G.qte.el){ G.qte.done=true; G.qte.el.remove(); } G.qte=null; document.querySelectorAll('#qte').forEach(e=>e.remove());
   G.units.forEach(u=>{ if(!u.dead){ u.dead=1; FX.pop(u.x,u.z,'#ffd23f',false); } }); G.units=[]; /* Boss 召喚物一起消滅 */
-  const lite=(window.__fps&&window.__fps.q&&window.__fps.q<1.5)||false; G.bd={fx:BossDeath.create(fin?'final':'mid',(L.boss.vi||0)*131+G.level,{sfx:SFX,lite}),fin,name:L.boss.name||''}; }
+  const lite=(window.__fps&&window.__fps.q&&window.__fps.q<1.5)||false; G.bd={fx:BossDeath.create(fin?'final':'mid',(L.boss.vi||0)*131+G.level,{sfx:SFX,lite}),fin,name:L.boss.name||''};
+  if(FX.bossImpact) FX.bossImpact('death'); if(FX.gateBurst) FX.gateBurst(0,L.boss.z,true,3); }
 function bossDeathEnd(){ const b=G.bd; if(!b) return; G.bd=null; G.slow=0; G.stop=0; G.state='boss'; afterBossWin(); }
 function bossDeathTick(realDt){ const b=G.bd; if(!b) return; if(b.skipReq){ b.fx.skip(); } else b.fx.update(realDt*1000); if(b.fx.done) bossDeathEnd(); }
 function bossDeathWorld(){ const b=G.bd; if(!b) return; const L=G.lv, bp=proj(L.boss.z,0,1.1), pl=proj(G.z,G.x,0.3), U=W/960, gr=proj(L.boss.z,0,0).y+20*D;
@@ -761,5 +763,27 @@ if(shot){ newRun(+q.get('stage')||3); G.build=shot==='combo'?{clone:1,recruit:1,
     else if(shot==='roulette'){ G.z=G.lv.boss.z-2; G.army=200; G.seg=q.get('final')?G.lv.segs-1:0; afterBossWin(); }
     else if(shot==='qte'){ G.z=G.lv.boss.z-6.5; G.army=200; G.lv.rows.forEach(r=>r.done=1); G.state='boss'; G.lv.boss.z=G.z+13; G.B=Combat.bossInit(G.lv.boss,G.army,G.st); G.B.noAbstract=1; G.B.phase=2;
       setTimeout(()=>{ G.qte=QTE.make(q.get('kind')||'grid_1to9',G.level,()=>{}); },100); freeze(+q.get('freeze')||2800); }
+    else if(shot==='vfx'){ /* 特效對照／截圖：固定鏡頭＋可呼叫 window.__vfxTrigger */
+      G.z=+q.get('z')||18; G.army=+q.get('army')||80; G.x=0; G.build={fireball:3,iceShard:2,chainLightning:2,arcaneOrb:2,missiles:2,holyLight:1,shockwave:1,laser:1};
+      G.st=Abil.computeStats(G.build,meta); G.lv.rows.forEach(r=>{if(r.z<G.z+8)r.done=1});
+      for(let i=0;i<12;i++){ const u=spawnZ(G.z+8+i*1.2,(i%5-2)*0.22,1,1.2); if(u){ u.hp=u.maxHp=40; } }
+      G.frozen=false; setTimeout(()=>{ if(G) G.frozen=true; }, +q.get('live')||900);
+      window.__vfxTrigger=function(kind){ if(!G||!window.FX) return false; const x=G.x,z=G.z;
+        if(kind==='gate_good'){ if(FX.gateBurst) FX.gateBurst(x,z+2,true,2); else { FX.pop(x,z+2,'#7df9ff',1); burst(z+2,x,'#7df9ff',20,1.4,0.8);} return true; }
+        if(kind==='gate_bad'){ if(FX.gateBurst) FX.gateBurst(x,z+2,false,1); else { burst(z+2,x,'#ff5050',16); FX.screenFlash('#ff5050',0.25);} return true; }
+        if(kind==='fireball'){ FX.cast('fireball',{x,z:z+1},[{x:x,z:z+10},{x:x+0.25,z:z+9}],null,{evo:1,lvl:3}); return true; }
+        if(kind==='lightning'){ FX.cast('lightning',{x,z:z+1},G.units.filter(u=>!u.dead).slice(0,8).map(u=>({x:u.x,z:u.z})),null,{evo:0,lvl:2}); return true; }
+        if(kind==='arcane'){ FX.cast('arcane',{x,z:z+1},[{x:x-0.2,z:z+9},{x:x+0.2,z:z+11}],null,{evo:1,lvl:2}); return true; }
+        if(kind==='laser'){ FX.cast('laser',{x,z:z+1},[{x,z:z+40}],null,{evo:1,lvl:2}); return true; }
+        if(kind==='shock'){ FX.cast('shock',{x,z:z+1},[{x,z:z+4}],null,{evo:1,lvl:2}); return true; }
+        if(kind==='death'){ G.units.slice(0,6).forEach(u=>{ if(!u.dead){ u.dead=1; FX.pop(u.x,u.z,'#7dff6a',1); } }); return true; }
+        if(kind==='boss_death'){ if(FX.bossImpact) FX.bossImpact('death'); FX.screenFlash('#ffffff',0.7); FX.ult('meteor'); return true; }
+        if(kind==='shield'){ if(FX.shieldBurst) FX.shieldBurst(x,z+1); else FX.screenFlash('#9fd0ff',0.3); return true; }
+        if(kind==='ult'){ FX.ult('storm'); FX.screenFlash('#f4ff3a',0.5); return true; }
+        return false; };
+      const seq=(q.get('seq')||'').split(',').filter(Boolean); let i=0;
+      const step=()=>{ if(i>=seq.length){ freeze(400); return; } window.__vfxTrigger(seq[i++]); setTimeout(step, q.get('gap')?+q.get('gap'):420); };
+      if(seq.length) setTimeout(step, 200); else freeze(+q.get('freeze')||1200);
+    }
     else freeze(+q.get('freeze')||900); } }
 })();

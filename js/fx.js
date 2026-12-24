@@ -174,15 +174,22 @@ function drawSaw(x,y,R,rot,evo){ ctx.save(); ctx.translate(x,y); ctx.rotate(rot)
 function drawShard(x,y,L,ang,evo){ ctx.save(); ctx.translate(x,y); ctx.rotate(ang); gl('#8ff0ff',0,0,L*1.3,0.6); ctx.strokeStyle='rgba(120,220,255,0.6)'; ctx.lineWidth=L*0.2; ctx.beginPath(); ctx.moveTo(-L*0.6,0); ctx.lineTo(-L*2.4,0); ctx.stroke();
   ctx.fillStyle=evo?'#7fe8ff':'#5fd8ff'; ctx.strokeStyle='#0a3a7a'; ctx.lineWidth=Math.max(2,L*0.11); ctx.beginPath(); ctx.moveTo(L,0); ctx.lineTo(0,-L*0.26); ctx.lineTo(-L*0.75,0); ctx.lineTo(0,L*0.26); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.moveTo(L,0); ctx.lineTo(0,-L*0.26); ctx.lineTo(-L*0.2,0); ctx.closePath(); ctx.fill(); ctx.strokeStyle='#4fb8ff'; ctx.lineWidth=Math.max(1,L*0.05); ctx.beginPath(); ctx.moveTo(L*0.9,0); ctx.lineTo(-L*0.7,0); ctx.stroke(); ctx.restore(); }
-function drawFireball(x,y,R,t,evo){ gl('#ff6a1a',x,y,R*3,0.8); spr('flame_03',evo?'#4fa8ff':'#ff5a1f',x,y,R*2.8,0.95,t*9); ctx.fillStyle=evo?'#bfe8ff':'#ffb020'; ctx.strokeStyle='#8a2a00'; ctx.lineWidth=Math.max(1.2,R*0.1); ctx.beginPath(); ctx.arc(x,y,R*0.85,0,7); ctx.fill(); ctx.stroke(); ctx.fillStyle='#fff8d0'; ctx.beginPath(); ctx.arc(x,y,R*0.45,0,7); ctx.fill(); }
+function drawFireball(x,y,R,t,evo){ // 分層冠冕：外焰 → 貼圖焰 → 白熱核（對齊程序化火球語彙）
+  gl(evo?'#4fa8ff':'#ff6a1a',x,y,R*3.4,0.85); gl('#ffb020',x,y,R*2.2,0.55);
+  ctx.globalCompositeOperation='lighter'; spr('flame_03',evo?'#4fa8ff':'#ff5a1f',x,y,R*3.1,0.55,t*11+1.2); spr('flame_03',evo?'#bfe8ff':'#ff9a3c',x,y,R*2.5,0.9,t*9);
+  ctx.globalCompositeOperation='source-over'; ctx.fillStyle=evo?'#bfe8ff':'#ffb020'; ctx.strokeStyle='#8a2a00'; ctx.lineWidth=Math.max(1.2,R*0.1); ctx.beginPath(); ctx.arc(x,y,R*0.85,0,7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#fff8d0'; ctx.beginPath(); ctx.arc(x,y,R*0.45,0,7); ctx.fill(); ctx.fillStyle='#ffffff'; ctx.globalAlpha=0.85; ctx.beginPath(); ctx.arc(x-R*0.12,y-R*0.12,R*0.18,0,7); ctx.fill(); ctx.globalAlpha=1; }
 // ---------- 命中特效（每把武器不同；彈道類由 collide 觸發）----------
 function hitFx(kind,x,z,evo,miss){ const m=evo?1.6:1, n=miss?0.4:1;
   switch(kind){
-  case 'arcane': P('flash',x,z,0.4,0,0,0,0.25,34*m,evo?'#ff7ae0':'#b44dff'); P('ring',x,z,0.3,0,0,0,0.3,0.22*m,'#c77dff'); for(let i=0;i<7*n;i++) P('star',x,z,0.4,R_(0.9),R_(6),2+Math.random()*3,0.45,7*m,evo?'#ffd0f0':'#c77dff',6); break;
-  case 'missile': P('flash',x,z,0.3,0,0,0,0.25,46*m,'#ff9a3c'); for(let i=0;i<5*n;i++) P('ember',x,z,0.3,R_(0.8),R_(5),2+Math.random()*3,0.5,5,'#ff7a1f',8); for(let i=0;i<3*n;i++) P('smoke',x,z,0.4,R_(0.3),R_(2),0.8,0.8,22,'#6a6a6a'); break;
-  case 'boomerang': P('slash',x,z,0.4,0,0,0,0.22,14*m,evo?'#ffd23a':'#2ee69a'); for(let i=0;i<4*n;i++) P('spark',x,z,0.4,R_(0.6),R_(4),1+Math.random()*2,0.25,6,evo?'#fff2a0':'#7dffc0',4); break;
-  case 'saw': for(let i=0;i<6*n;i++){ const p=P('spark',x,z,0.3,R_(0.7),R_(5),1+Math.random()*3,0.25,6,'#fff6a0',6); if(p) p.vr=0; } P('slash',x,z,0.3,0,0,0,0.18,11*m,evo?'#ff5a3a':'#d0d6de'); break;
-  default: P('flash',x,z,0.3,0,0,0,0.2,30,VCOL[kind]||'#ffffff'); }
+  case 'arcane': P('flash',x,z,0.4,0,0,0,0.28,40*m,evo?'#ff7ae0':'#b44dff'); P('ring',x,z,0.3,0,0,0,0.35,0.26*m,'#c77dff'); for(let i=0;i<9*n;i++) P('star',x,z,0.4,R_(1.0),R_(7),2+Math.random()*3.5,0.5,8*m,evo?'#ffd0f0':'#c77dff',6); break;
+  case 'missile': P('flash',x,z,0.3,0,0,0,0.28,52*m,'#ff9a3c'); P('ring',x,z,0.2,0,0,0,0.3,0.2*m,'#ffb060'); for(let i=0;i<7*n;i++) P('ember',x,z,0.3,R_(0.9),R_(6),2+Math.random()*3.5,0.55,6,'#ff7a1f',8); for(let i=0;i<4*n;i++) P('smoke',x,z,0.4,R_(0.35),R_(2.5),0.9,0.9,24,'#6a6a6a'); break;
+  case 'boomerang': P('slash',x,z,0.4,0,0,0,0.26,16*m,evo?'#ffd23a':'#2ee69a'); for(let i=0;i<6*n;i++) P('spark',x,z,0.4,R_(0.7),R_(5),1+Math.random()*2.5,0.3,7,evo?'#fff2a0':'#7dffc0',4); break;
+  case 'saw': for(let i=0;i<8*n;i++){ const p=P('spark',x,z,0.3,R_(0.8),R_(6),1+Math.random()*3,0.28,7,'#fff6a0',6); if(p) p.vr=0; } P('slash',x,z,0.3,0,0,0,0.22,13*m,evo?'#ff5a3a':'#d0d6de'); break;
+  case 'fireball': P('flash',x,z,0.35,0,0,0,0.3,55*m,'#ffb020'); P('ring',x,z,0.2,0,0,0,0.32,0.24*m,'#ff6a1a'); for(let i=0;i<8*n;i++) P('ember',x,z,0.3,R_(0.9),R_(6),2+Math.random()*4,0.55,6,'#ff7a1a',9); break;
+  case 'ice': P('flash',x,z,0.3,0,0,0,0.25,40*m,'#8ff0ff'); P('ring',x,z,0.15,0,0,0,0.35,0.2*m,'#e8fbff'); for(let i=0;i<7*n;i++) P('shard',x,z,0.45,R_(0.7),R_(5),2+Math.random()*3,0.5,7*m,'#bff4ff',9); break;
+  case 'lightning': P('flash',x,z,0.4,0,0,0,0.22,48*m,'#f4ff3a'); for(let i=0;i<8*n;i++){ const p=P('spark',x,z,0.4,R_(0.7),R_(6),R_(3),0.25,7,i%2?'#ffffff':'#f4ff3a'); if(p) p.vr=0; } break;
+  default: P('flash',x,z,0.3,0,0,0,0.24,34,VCOL[kind]||'#ffffff'); P('ring',x,z,0.2,0,0,0,0.28,0.16,VCOL[kind]||'#ffffff'); }
 }
 // ---------- 子彈池 ----------
 let BSZ=1; // 子彈粗細（依兵力，300 人以上越粗越亮）
@@ -268,7 +275,10 @@ function impact(e){ const m=e.evo?1.35:1, T=e.tg;
   case 'holy': for(const g of T.slice(0,5)){ decal('glyph',g.x,g.z,AR.holy[0]*m*1.6,AR.holy[1]*m*1.2,1.4); for(let i=0;i<8*m;i++) P('star',g.x+R_(0.15),g.z+R_(1.5),0.2,R_(0.1),R_(0.5),2+Math.random()*3,0.8,8,'#ffd23a',0); } break;
   case 'shock': { const g=T[0]; if(g) decal('crack',g.x,g.z,AR.shock[0]*m*0.6,AR.shock[1]*m*0.6,2); break; }
   case 'blackhole': { const g=T[0]; if(!g) break; P('flash',g.x,g.z,0.4,0,0,0,0.35,140*m,'#c8a8ff'); P('ring',g.x,g.z,0.3,0,0,0,0.4,AR.blackhole[0]*m,'#ffffff'); for(let i=0;i<14;i++) P('star',g.x,g.z,0.4,R_(1.2),R_(10),R_(3),0.5,7,'#b48cff'); break; }
-  } }
+  }
+  // 進階層：命中瞬間再疊程序化冠冕／色差（若 VFXpro 已載入）
+  if(root.VFXpro&&root.VFXpro.hitBurst){ for(const g of (T||[]).slice(0,4)) root.VFXpro.hitBurst(e.type,g.x,g.z,e.evo); }
+}
 // 飛行／持續期間的拖尾粒子（每種武器不同）
 function emit(e,dt){ e.em+=dt; if(e.em<0.03) return; const st=e.em; e.em=0; const T=e.tg, m=e.evo?1.35:1, k=Math.min(1,e.t/(e.dur*e.hitAt));
   switch(e.type){
@@ -372,16 +382,22 @@ function drawUlts(dt){ if(!ults.length) return; const W=ctx.canvas.width, H=ctx.
     } }
   ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; }
 const pops=[]; let flash=null;
-function pop(x,z,col,big){ if(pops.length>=80) pops.shift(); pops.push({x,z,col:col||'#ffffff',t:0,big:big?1.8:1}); }
+function pop(x,z,col,big){ if(pops.length>=80) pops.shift(); pops.push({x,z,col:col||'#ffffff',t:0,big:big?1.8:1});
+  // 死亡爆：多一圈衝擊波＋火花（數量受 PCAP 限制）
+  const n=big?8:4; P('ring',x,z,0.15,0,0,0,0.32,0.16*(big?1.4:1),col||'#ffffff');
+  for(let i=0;i<n;i++) P('spark',x,z,0.35,R_(0.6),R_(5),1+Math.random()*2,0.28,5,col||'#ffffff',5);
+}
 function screenFlash(col,a){ flash={col,a:a||0.35,t:0}; }
-function drawPops(dt){ ctx.globalCompositeOperation='lighter'; for(let i=pops.length-1;i>=0;i--){ const q=pops[i]; q.t+=dt; if(q.t>0.28){ pops.splice(i,1); continue; } const p=proj(q.z,q.x,0.4), k=q.t/0.28;
-    spr('circle_05',q.col,p.x,p.y,Math.max(24*D,(40+90*k)*p.s*D)*q.big,1-k); spr('star_06','#ffffff',p.x,p.y,Math.max(16*D,30*p.s*D)*q.big*(1-k),1-k); } ctx.globalCompositeOperation='source-over';
-  if(flash){ flash.t+=dt; const a=flash.a*(1-flash.t/0.35); if(a<=0) flash=null; else { ctx.fillStyle=flash.col; ctx.globalAlpha=a; ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height); ctx.globalAlpha=1; } } }
+function drawPops(dt){ ctx.globalCompositeOperation='lighter'; for(let i=pops.length-1;i>=0;i--){ const q=pops[i]; q.t+=dt; if(q.t>0.34){ pops.splice(i,1); continue; } const p=proj(q.z,q.x,0.4), k=q.t/0.34, fade=1-k;
+    spr('circle_05',q.col,p.x,p.y,Math.max(24*D,(44+110*k)*p.s*D)*q.big,fade); spr('star_06','#ffffff',p.x,p.y,Math.max(16*D,34*p.s*D)*q.big*fade,fade);
+    // 第二層柔光冠
+    gl(q.col,p.x,p.y,Math.max(20*D,(50+70*k)*p.s*D)*q.big,0.55*fade); } ctx.globalCompositeOperation='source-over';
+  if(flash){ flash.t+=dt; const a=flash.a*(1-flash.t/0.35); if(a<=0) flash=null; else { ctx.fillStyle=flash.col; ctx.globalAlpha=a*0.85; ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height); ctx.globalAlpha=1; } } }
 const FX={ pop, screenFlash, setBulletSize(s){ BSZ=Math.max(1,Math.min(2.6,s||1)); }, init(o){ ctx=o.ctx; proj=o.proj; getG=o.getG; }, setD(d){ D=d; },
   setLod(n){ LOD=n; PCAP=n>=2?90:n===1?150:MAXP; }, ETYPES, drawCharger, bullet, fireGun, cast, collide, inRadius, drawZombie, zombieSprite, spr, drawSheet, bullets, effects,
-  VCOL, wcol, hitFx, ult, sawPos, get ultsActive(){ return ults.map(u=>u.k+':'+u.t.toFixed(2)); }, drawDecals:()=>drawDecals(0),
+  VCOL, wcol, hitFx, ult, sawPos, _vfxP:P, get ultsActive(){ return ults.map(u=>u.k+':'+u.t.toFixed(2)); }, drawDecals:()=>drawDecals(0),
   update(dt,burstFn){ updBullets(dt); updEffects(dt,burstFn); updParts(dt); for(const d of decals) d.t+=dt; for(const u of ults) u.t+=dt; },
   draw(t){ drawBullets(t); drawEffects(t); drawParts(); drawPops(1/60); drawUlts(0); }, drawSaws,
-  clear(){ bullets.length=0; effects.length=0; parts.length=0; decals.length=0; ults.length=0; }, get counts(){ return {bullets:bullets.length,effects:effects.length,parts:parts.length,decals:decals.length}; } };
+  clear(){ bullets.length=0; effects.length=0; parts.length=0; decals.length=0; ults.length=0; pops.length=0; flash=null; }, get counts(){ return {bullets:bullets.length,effects:effects.length,parts:parts.length,decals:decals.length}; } };
 root.FX=FX;
 })(this);
