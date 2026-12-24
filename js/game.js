@@ -358,7 +358,7 @@ function update(dt){
   G.army+=G.army*s.regen*dt;
   // 經驗寶石飛向玩家
   G.gems.forEach(g=>{ const dx=G.x-g.x, dz=G.z+1-g.z, d=Math.hypot(dx,dz/10); if(d<0.25+s.magnet||g.fly){ g.fly=1; g.x+=dx*dt*8; g.z+=dz*dt*8; if(d<0.08){ g.got=1; gainXp(CONFIG.xpPerGem*(g.w||1)); } } }); G.gems=G.gems.filter(g=>!g.got);
-  if(G.state==='run'||G.state==='horde') sgTick(dt); if(G.state==='run'&&!G.sgTipped&&G.lv.rows.some(r=>r.stone&&!r.done)&&stoneTargets().length){ G.sgTipped=1; tip('g_stone'); } /* 石頭門第一次可點時暫停教學 */ /* v0.7：特殊門秒數只在跑道／屍潮計時（Boss、QTE 暫停） */ FX.update(dt,burst); castWeapons(dt); ultTick(dt); contactTick(dt); bossDmgTick(dt);
+  if(G.state==='run'||G.state==='horde') sgTick(dt); if(G.state==='run'&&!G.sgTipped&&G.lv.rows.some(r=>r.stone&&!r.done)&&stoneTargets().length){ G.sgTipped=1; tip('g_stone'); } /* 石頭門第一次可點時暫停教學 */ /* v0.7：特殊門秒數只在跑道／屍潮計時（Boss、QTE 暫停） */ FX.update(dt,burst); if(G.vfxShot){ hud(); return; } /* 對照鏡頭：只推進特效，角色與殭屍停在原地，命中點才不會被鏡頭追上 */ if(!G.vfxShot) castWeapons(dt); ultTick(dt); contactTick(dt); bossDmgTick(dt);
   if(G.state==='run'&&G.sgCard>0){ G.sgCard--; G.state='choice'; G.resume='run'; G.picks=1; showChoice('🃏 卡片門'); return; }
   if(G.state==='run'&&G.lvPick>0&&!G.slow){ G.lvPick--; G.state='choice'; G.resume='run'; G.picks=1; showChoice('⬆ 升級！'); return; }
   if(G.state==='run'){
@@ -714,7 +714,7 @@ function draw(){
   if(L.chest&&L.chest.hp>0&&vis(L.chest.z)) items.push({z:L.chest.z,f:()=>{ const c=L.chest,p=proj(c.z,c.x),s=p.s*D; ctx.fillStyle='#8a4b1f'; rr(p.x-22*s,p.y-30*s,44*s,30*s,4*s); ctx.fillStyle='#b5652a'; rr(p.x-22*s,p.y-38*s,44*s,12*s,6*s); ctx.fillStyle='#ffd23f'; ctx.fillRect(p.x-3*s,p.y-36*s,6*s,14*s); ctx.fillRect(p.x-22*s,p.y-27*s,44*s,3*s);
      ctx.fillStyle='#000a'; ctx.fillRect(p.x-22*s,p.y-48*s,44*s,5*s); ctx.fillStyle='#ffd23f'; ctx.fillRect(p.x-22*s,p.y-48*s,44*s*c.hp/(c.max||(c.max=c.hp)),5*s); }});
   (L.hordes||[]).forEach(hh=>{ if(!hh.done&&vis(hh.z)) items.push({z:hh.z,f:()=>{ const a=proj(hh.z,-1.07),b=proj(hh.z,1.07); ctx.fillStyle='#ff6a3c99'; ctx.fillRect(a.x,a.y-6*a.s*D,b.x-a.x,6*a.s*D); ctx.font=`900 ${Math.max(10*D,20*a.s*D)}px sans-serif`; ctx.textAlign='center'; ctx.fillStyle='#fff'; ctx.fillText(hh.big?'🧟🧟 屍海 第'+hh.wave+'波':'🧟 第'+hh.wave+'波',(a.x+b.x)/2,a.y-10*a.s*D); }}); });
-  FX.setLod(G.units.length>500?2:G.units.length>150?1:0); G.units.forEach(u=>{ if(vis(u.z)) items.push({z:u.z,f:()=>{ FX.drawZombie(u,G.t); if(u.charger) FX.drawCharger(u,G.t); }}); });
+  FX.setLod(G.units.length>500?2:G.units.length>150?1:0); G.units.forEach(u=>{ if(!u.dead&&vis(u.z)) items.push({z:u.z,f:()=>{ FX.drawZombie(u,G.t); if(u.charger) FX.drawCharger(u,G.t); }}); });
   G.gems.forEach(g=>items.push({z:g.z,f:()=>{ const p=proj(g.z,g.x,0.1), r=5*p.s*D; ctx.fillStyle='#4dff9a'; ctx.beginPath(); ctx.moveTo(p.x,p.y-r*1.4); ctx.lineTo(p.x+r,p.y); ctx.lineTo(p.x,p.y+r*1.4); ctx.lineTo(p.x-r,p.y); ctx.fill(); }}));
   if(!G.B||G.B.hp>0||(G.bd&&G.bd.fx.bossVisible())) items.push({z:L.boss.z,f:()=>bossDraw(L)});
   // Boss 重擊預警區
@@ -737,9 +737,10 @@ function draw(){
   if(G.bd) bossDeathScreen();
   if(G.banner){ const b=G.banner, a=clamp(b.life*2,0,1), k=1+Math.max(0,b.life-1.2)*2; ctx.globalAlpha=a; ctx.textAlign='center';
     let fs=22*D*k; ctx.font=`900 ${fs}px system-ui,sans-serif`; let tw=ctx.measureText(b.t).width; const maxW=W*0.9; if(tw>maxW){ fs*=maxW/tw; ctx.font=`900 ${fs}px system-ui,sans-serif`; tw=ctx.measureText(b.t).width; }
-    const w=tw+30*D; ctx.fillStyle='#000b'; rr(W/2-w/2,H*0.2-24*D*k,w,36*D*k,12*D); ctx.fillStyle=b.c; ctx.fillText(b.t,W/2,H*0.2); ctx.globalAlpha=1; }
+    const w=tw+30*D; let by=H*0.2; const bar=$('abBar'); if(bar){ const br=bar.getBoundingClientRect(), cr=cv.getBoundingClientRect(); if(cr.height>0){ const bottom=(br.bottom-cr.top)*(H/cr.height); if(bottom+10*D>by-18*D) by=bottom+30*D*k; } }
+    ctx.fillStyle='#000b'; rr(W/2-w/2,by-24*D*k,w,36*D*k,12*D); ctx.fillStyle=b.c; ctx.fillText(b.t,W/2,by); ctx.globalAlpha=1; }
 }
-const q0=new URLSearchParams(location.search); const SPD=Math.max(1,+q0.get('speed')||1), NODRAW=!!q0.get('nodraw'); let F_=0; window.__G=()=>G; let last=performance.now(); window.__fps={n:0,t0:performance.now(),fps:0,min:999,samples:[]}; function loop(t){ const dt=Math.min(0.05,(t-last)/1000); last=t; { const F=window.__fps; F.n++; if(t-F.t0>=1000){ F.fps=F.n*1000/(t-F.t0); F.samples.push(Math.round(F.fps)); F.min=Math.min(F.min,F.fps); F.n=0; F.t0=t; F.q=QD;
+const q0=new URLSearchParams(location.search); const SPD=Math.max(1,+q0.get('speed')||1), NODRAW=!!q0.get('nodraw'); let F_=0; window.__G=()=>G; window.__update=dt=>update(dt); let last=performance.now(); window.__fps={n:0,t0:performance.now(),fps:0,min:999,samples:[]}; function loop(t){ const dt=Math.min(0.05,(t-last)/1000); last=t; { const F=window.__fps; F.n++; if(t-F.t0>=1000){ F.fps=F.n*1000/(t-F.t0); F.samples.push(Math.round(F.fps)); F.min=Math.min(F.min,F.fps); F.n=0; F.t0=t; F.q=QD;
     /* 自適應：連續 2 秒 <48fps 降解析度；>58 回升 */ if(!q0.get('noadapt')){ F.low=F.fps<48?(F.low||0)+1:0; F.hi=F.fps>58?(F.hi||0)+1:0; if(F.low>=2&&QD>1){ QD=QD>1.5?1.5:1; F.low=0; resize(); } else if(F.hi>=4&&QD<2&&(!G||G.units.length<200)){ QD=QD<1.5?1.5:2; F.hi=0; resize(); } } } } if(G&&!G.frozen){ if(G.tut&&G.tut.hold&&!tipCur) tutTick(dt); if(!tipActive()){ if(SPD>1){ for(let i=0;i<SPD&&G&&!G.frozen&&!tipActive();i++) update(1/60); } else update(dt); } } if(!NODRAW||(F_++%30===0)) draw(); requestAnimationFrame(loop); } requestAnimationFrame(loop);
 menu();
 // ---- 截圖/除錯參數 ----
@@ -764,26 +765,32 @@ if(shot){ newRun(+q.get('stage')||3); G.build=shot==='combo'?{clone:1,recruit:1,
     else if(shot==='qte'){ G.z=G.lv.boss.z-6.5; G.army=200; G.lv.rows.forEach(r=>r.done=1); G.state='boss'; G.lv.boss.z=G.z+13; G.B=Combat.bossInit(G.lv.boss,G.army,G.st); G.B.noAbstract=1; G.B.phase=2;
       setTimeout(()=>{ G.qte=QTE.make(q.get('kind')||'grid_1to9',G.level,()=>{}); },100); freeze(+q.get('freeze')||2800); }
     else if(shot==='vfx'){ /* 特效對照／截圖：固定鏡頭＋可呼叫 window.__vfxTrigger */
-      G.z=+q.get('z')||18; G.army=+q.get('army')||80; G.x=0; G.build={fireball:3,iceShard:2,chainLightning:2,arcaneOrb:2,missiles:2,holyLight:1,shockwave:1,laser:1};
-      G.st=Abil.computeStats(G.build,meta); G.lv.rows.forEach(r=>{if(r.z<G.z+8)r.done=1});
-      for(let i=0;i<12;i++){ const u=spawnZ(G.z+8+i*1.2,(i%5-2)*0.22,1,1.2); if(u){ u.hp=u.maxHp=40; } }
-      G.frozen=false; setTimeout(()=>{ if(G) G.frozen=true; }, +q.get('live')||900);
+      G.z=+q.get('z')||18; G.army=+q.get('army')||80; G.x=0; G.vfxShot=1; G.build={fireball:3,iceShard:2,chainLightning:2,arcaneOrb:2,missiles:2,holyLight:1,shockwave:1,laser:1};
+      G.st=Abil.computeStats(G.build,meta); G.lv.rows.forEach(r=>{if(r.z<G.z+3)r.done=1});
+      window.__vfxStep=function(sec){ const n=Math.max(1,Math.round((sec||0.2)*60)); G.frozen=false; for(let i=0;i<n;i++) update(1/60); G.frozen=true; };
+      for(let i=0;i<12;i++){ const u=spawnZ(G.z+13+i*1.05,(i%5-2)*0.22,1,1.2); if(u){ u.hp=u.maxHp=40; u.sp=0; } }
+      G.frozen=true;
       window.__vfxTrigger=function(kind){ if(!G||!window.FX) return false; const x=G.x,z=G.z;
-        if(kind==='gate_good'){ if(FX.gateBurst) FX.gateBurst(x,z+2,true,2); else { FX.pop(x,z+2,'#7df9ff',1); burst(z+2,x,'#7df9ff',20,1.4,0.8);} return true; }
-        if(kind==='gate_bad'){ if(FX.gateBurst) FX.gateBurst(x,z+2,false,1); else { burst(z+2,x,'#ff5050',16); FX.screenFlash('#ff5050',0.25);} return true; }
-        if(kind==='fireball'){ FX.cast('fireball',{x,z:z+1},[{x:x,z:z+10},{x:x+0.25,z:z+9}],null,{evo:1,lvl:3}); return true; }
-        if(kind==='lightning'){ FX.cast('lightning',{x,z:z+1},G.units.filter(u=>!u.dead).slice(0,8).map(u=>({x:u.x,z:u.z})),null,{evo:0,lvl:2}); return true; }
-        if(kind==='arcane'){ FX.cast('arcane',{x,z:z+1},[{x:x-0.2,z:z+9},{x:x+0.2,z:z+11}],null,{evo:1,lvl:2}); return true; }
+        const foes=G.units.filter(u=>!u.dead&&u.z>z+8).sort((a,b)=>a.z-b.z);
+        const aim=(n,dz)=> (foes.length?foes.slice(0,n).map(u=>({x:u.x,z:u.z})):[{x:x,z:z+(dz||14)},{x:x+0.22,z:z+(dz||14)+1.2}]);
+        const gateRow=G.lv.rows.find(r=>!r.done&&r.z>z+3)||{z:z+10,gates:[{},{}]};
+        const gn=Math.max(1,(gateRow.gates||[]).length), lane=Math.max(0,Math.min(gn-1,Math.floor((x+1)/2*gn)));
+        const gx=-1+(2*lane+1)/gn;
+        if(kind==='gate_good'){ if(FX.gateBurst) FX.gateBurst(gx, gateRow.z, true, 2); else { FX.pop(gx,gateRow.z,'#7df9ff',1); burst(gateRow.z,gx,'#7df9ff',20,1.4,0.8);} return true; }
+        if(kind==='gate_bad'){ if(FX.gateBurst) FX.gateBurst(gx, gateRow.z, false, 1); else { burst(gateRow.z,gx,'#ff5050',16); FX.screenFlash('#ff5050',0.18);} return true; }
+        if(kind==='fireball'){ FX.cast('fireball',{x,z:z+1}, aim(2,12), null, {evo:0,lvl:3}); return true; }
+        if(kind==='lightning'){ FX.cast('lightning',{x,z:z+1}, aim(6,11), null, {evo:0,lvl:2}); return true; }
+        if(kind==='arcane'){ FX.cast('arcane',{x,z:z+1}, aim(2,12), null, {evo:0,lvl:2}); return true; }
         if(kind==='laser'){ FX.cast('laser',{x,z:z+1},[{x,z:z+40}],null,{evo:1,lvl:2}); return true; }
         if(kind==='shock'){ FX.cast('shock',{x,z:z+1},[{x,z:z+4}],null,{evo:1,lvl:2}); return true; }
-        if(kind==='death'){ G.units.slice(0,6).forEach(u=>{ if(!u.dead){ u.dead=1; FX.pop(u.x,u.z,'#7dff6a',1); } }); return true; }
-        if(kind==='boss_death'){ if(FX.bossImpact) FX.bossImpact('death'); FX.screenFlash('#ffffff',0.7); FX.ult('meteor'); return true; }
-        if(kind==='shield'){ if(FX.shieldBurst) FX.shieldBurst(x,z+1); else FX.screenFlash('#9fd0ff',0.3); return true; }
-        if(kind==='ult'){ FX.ult('storm'); FX.screenFlash('#f4ff3a',0.5); return true; }
+        if(kind==='death'){ (foes.length?foes:G.units).slice(0,6).forEach(u=>{ if(!u.dead){ u.dead=1; FX.pop(u.x,u.z,'#7dff6a',1); } }); return true; }
+        if(kind==='boss_death'){ if(FX.bossImpact) FX.bossImpact('death'); return true; }
+        if(kind==='shield'){ if(FX.shieldBurst) FX.shieldBurst(x,z+0.4); else FX.screenFlash('#9fd0ff',0.12); return true; }
+        if(kind==='ult'){ FX.ult('storm'); return true; }
         return false; };
       const seq=(q.get('seq')||'').split(',').filter(Boolean); let i=0;
       const step=()=>{ if(i>=seq.length){ freeze(400); return; } window.__vfxTrigger(seq[i++]); setTimeout(step, q.get('gap')?+q.get('gap'):420); };
-      if(seq.length) setTimeout(step, 200); else freeze(+q.get('freeze')||1200);
+      if(seq.length) setTimeout(step, 200); else if(q.get('freeze')) freeze(+q.get('freeze'));
     }
     else freeze(+q.get('freeze')||900); } }
 })();

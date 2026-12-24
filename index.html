@@ -3,7 +3,7 @@
 <title>數字閘門跑酷</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="數字閘門跑酷"><meta name="theme-color" content="#111111"><meta name="format-detection" content="telephone=no"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" href="icons/icon-192.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:#111;color:#fff;font-family:system-ui,"Noto Sans TC",sans-serif;overflow:hidden;touch-action:none}
-#wrap{position:fixed;inset:0 0 var(--banner-h,60px) 0}canvas{width:100%;height:100%;display:block}
+#wrap{position:fixed;inset:0 0 var(--banner-h,60px) 0}canvas{width:100%;height:100%;display:block}#c{position:relative;z-index:0}#vfxGL{position:absolute;inset:0;z-index:2;pointer-events:none}
 #hud{position:absolute;top:calc(8px + var(--safe-area-inset-top,0px));left:8px;right:8px;display:flex;justify-content:space-between;font-weight:700;text-shadow:0 2px 3px #000;pointer-events:none}
 #banner{position:fixed;left:0;right:0;bottom:0;height:var(--banner-h,60px);background:#2a2a2a;border-top:1px solid #444;color:#888;align-items:center;justify-content:center;font-size:13px}
 .ov{position:absolute;inset:0;background:rgba(10,10,25,.88);display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px;overflow:auto}
@@ -24,7 +24,11 @@ button.g{background:#3a3a55;color:#fff}
 .EVO{border-color:#4dff9a;background:linear-gradient(135deg,#1d3a2c,#24243a);box-shadow:0 0 18px #4dff9a}.evo{color:#4dff9a}
 #xp{position:absolute;top:calc(34px + var(--safe-area-inset-top,0px));left:8px;right:8px;height:8px;background:#0007;border-radius:5px;overflow:hidden;pointer-events:none}#xpBar{height:100%;width:0;background:linear-gradient(90deg,#4dff9a,#b6ff4d);transition:width .15s}
 #xpLv{position:absolute;top:calc(44px + var(--safe-area-inset-top,0px));left:10px;font-size:11px;font-weight:700;text-shadow:0 1px 2px #000;pointer-events:none}
-#bMute{position:absolute;top:calc(50px + var(--safe-area-inset-top,0px));right:8px;min-width:0;padding:4px 8px;background:#0006;color:#fff;font-size:16px}
+#hud{padding-right:118px}
+#bMute,#bVfx{position:absolute;top:calc(6px + var(--safe-area-inset-top,0px));min-width:0;padding:3px 8px;background:#0009;color:#fff;font-size:12px;font-weight:700;border-radius:9px;z-index:4;line-height:1.25}
+#bMute{right:8px;font-size:15px;padding:2px 7px}
+#bVfx{right:46px}
+@media (max-width:700px){#hud{padding-right:108px;font-size:13px}#abBar{top:calc(52px + var(--safe-area-inset-top,0px));padding-right:0}#bMute,#bVfx{top:calc(5px + var(--safe-area-inset-top,0px))}}
 #tip{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}#tip.on{display:flex}
 #tip .tb{background:#1b2140;border:3px solid #ffd23f;border-radius:16px;padding:16px 18px;width:min(86vw,340px);text-align:center;box-shadow:0 8px 30px #000a;animation:tipIn .25s}
 #tip.tut .tb{border-color:#7df9ff}#tip .ti{font-size:52px;line-height:1.1}#tip .tn{font-size:21px;font-weight:bold;color:#ffd23f;margin:6px 0}#tip.tut .tn{color:#7df9ff}#tip .tl{font-size:16px;line-height:1.5}#tip .ts{font-size:12px;opacity:.7;margin-bottom:4px}
@@ -69,6 +73,6 @@ Particle Pack、Toon Characters、音效 — Kenney（CC0）<br>
 <div id="over" class="ov"><h2 id="oTitle">戰敗</h2><div id="oInfo"></div><button id="bRev" style="display:none"></button><button class="g" id="bRevAd" style="display:none"></button><button id="bCont" style="display:none"></button><button class="g" id="bRetry">回主選單</button></div>
 </div>
 <div id="banner"></div>
-<script>window.GR_BUILD={web:true,version:'0.7.7',audioExt:"m4a"};</script><script src="js/config.js"></script><script src="js/upgrades.js"></script><script src="js/design-data.js"></script><script src="js/rng.js"></script><script src="js/stage.js"></script>
+<script>window.GR_BUILD={web:true,version:'0.8.7',audioExt:"m4a"};</script><script src="js/config.js"></script><script src="js/upgrades.js"></script><script src="js/design-data.js"></script><script src="js/rng.js"></script><script src="js/stage.js"></script>
 <script src="js/abilities.js"></script><script src="js/revive.js"></script><script src="js/combat.js"></script><script src="js/special.js"></script><script src="js/level.js"></script><script src="js/boss-death-atlas.js"></script><script src="js/bossdeath.js"></script><script src="js/audio.js"></script><script src="js/fx.js"></script><script src="js/vfx-pro.js"></script><script src="js/qte.js"></script><script src="js/tips.js"></script><script src="js/endless.js"></script><script src="js/monetization.js"></script><script src="js/game.js"></script><script src="js/web.js"></script>
 </body></html>
