@@ -73,8 +73,8 @@ function hitBurst(kind,x,z,evo){
 }
 function deathBurst(x,z,col,big){
   if(!can()) return;
-  push({ty:T.death,x,z,h:0.4,t:0,dur:0.46,seed:Math.random()*30,pow:big?1.08:1,r:big?62:54,col:[1,0.5,0.06]});
-  spark(x,z,0.36,[1,0.7,0.18], big?12:8, 2.0);
+  push({ty:T.death,x,z,h:0.4,t:0,dur:0.42,seed:Math.random()*30,pow:big?1.04:1,r:big?54:46,col:[1,0.82,0.38]});
+  spark(x,z,0.36,[1,0.74,0.28], big?10:7, 1.8);
 }
 function bossImpact(kind){
   if(!can()) return;
@@ -274,8 +274,8 @@ vec4 fireball(vec2 p, float rad, float age, float seed, float fade, float fly){
     flame=max(flame, flameTongue(w, seed+7.1, t, -0.24, tall*0.64, wide*0.72));
     flame=max(flame, flameTongue(w, seed+9.0, t, 0.26, tall*0.56, wide*0.66));
   }
-  float body=max(plume*0.55, flame);
-  body*=1.0-smoothstep(0.22, 0.98, age)*0.35;
+  float body=max(plume*0.28, flame);
+  body*=1.0-smoothstep(0.34, 0.98, age)*0.22;
   float coreR=fly>0.5?0.12:0.18;
   float core=smoothstep(coreR, 0.0, length((w-vec2(0.0,0.02))*vec2(1.25,1.35)));
   float heat=clamp(core*1.45+body*(0.62+0.38*wispN)+fine*body*0.18, 0.0, 1.0);
@@ -300,9 +300,9 @@ vec4 fireball(vec2 p, float rad, float age, float seed, float fade, float fly){
     float crack=1.0-abs(fbm(q*6.4+seed)*2.0-1.0);
     scorch=smoothstep(0.32, 0.04, rr)*(1.0-age*0.45)*(0.08+0.12*pow(crack, 3.0));
   }
-  float glow=exp(-length(w)*3.4)*0.28*(body+core);
+  float glow=exp(-length(w)*4.2)*0.16*(body+core);
   // 舌焰為主、團塊為輔，命中點仍看得到敵人輪廓。
-  float a=(body*smoothstep(0.08, 0.28, heat)*1.05+plume*0.08+core*1.2+sparks*1.15+scorch*0.22+glow)*fade;
+  float a=(body*smoothstep(0.1, 0.32, heat)*1.35+plume*0.04+core*1.35+sparks*1.2+scorch*0.18+glow)*fade;
   if(fly>0.5) a*=0.9;
   col=mix(col, vec3(0.28,0.06,0.01), scorch*0.55);
   return vec4(col, clamp(a,0.0,0.84));
@@ -358,11 +358,11 @@ vec4 arcane(vec2 p, float rad, float age, float seed, float fade, float fly){
   // 渦流只留撕開的緞帶，中心鏤空，殭屍剪影才看得到。
   float swirl=ang*3.0-spin*1.45+wr*8.2+(n-0.5)*2.4;
   float band=0.5+0.5*sin(swirl);
-  float vortex=smoothstep(0.62, 0.96, band)*smoothstep(1.0, 0.18, wr)*smoothstep(0.1, 0.24, wr);
-  vortex*=0.55+0.45*fine;
+  float vortex=smoothstep(0.7, 0.98, band)*smoothstep(0.98, 0.22, wr)*smoothstep(0.16, 0.3, wr);
+  vortex*=0.42+0.4*fine;
   float ringR=0.58+0.025*sin(spin)+(n-0.5)*0.04;
-  float ring=1.0-smoothstep(0.0, 0.018, abs(wr-ringR));
-  float ring2=1.0-smoothstep(0.0, 0.016, abs(wr-(0.36+0.018*sin(spin*1.4))));
+  float ring=1.0-smoothstep(0.0, 0.038, abs(wr-ringR));
+  float ring2=1.0-smoothstep(0.0, 0.03, abs(wr-(0.36+0.018*sin(spin*1.4))));
   float rune=0.0;
   for(int i=0;i<8;i++){
     float fi=float(i);
@@ -391,7 +391,7 @@ vec4 arcane(vec2 p, float rad, float age, float seed, float fade, float fly){
   col=mix(col, vec3(1.0,0.62,0.98), core*0.9);
   col=mix(col, vec3(1.0,0.86,1.0), rune*0.95+ring*0.45);
   col=mix(col, vec3(0.98,0.7,1.0), clamp(shards,0.0,1.0));
-  float a=(vortex*1.2+ring*1.75+ring2*1.25+rune*1.55+core*1.2+halo*0.14+shards*1.5+plasma*0.42)*fade;
+  float a=(vortex*0.95+ring*1.9+ring2*1.35+rune*1.7+core*0.85+halo*0.08+shards*1.55+plasma*0.28)*fade;
   if(fly>0.5) a*=0.84;
   return vec4(col, clamp(a,0.0,0.82));
 }
@@ -429,7 +429,7 @@ vec4 gateFx(vec2 p, float rad, float age, float fade, bool good, float wide){
   float outside=smoothstep(-0.15, 1.8, d);
   vec3 col=good? mix(vec3(0.02,0.82,0.54), vec3(0.46,1.0,0.86), rimCore*0.5+wave*0.85+rays*0.55)
                : mix(vec3(0.94,0.06,0.04), vec3(1.0,0.48,0.12), rimCore*0.5+wave*0.8+shards*0.62);
-  float a=(rim*0.95+rimCore*0.95+wave*1.45+shards*1.5+rays*1.28+shimmer*0.34+glow)*fade*max(outside, rimCore*0.85);
+  float a=(rim*1.15+rimCore*1.05+wave*1.55+shards*1.55+rays*1.4+shimmer*0.48+glow)*fade*max(outside, rimCore*0.85);
   return vec4(col, clamp(a,0.0,0.86));
 }
 
@@ -464,13 +464,15 @@ vec4 deathFx(vec2 p, float rad, float age, float seed, float fade, vec3 tint){
     vec2 ep=vec2(cos(sa), sin(sa)*0.58-age*1.35)*rad*(0.08+age*0.95)*(0.3+0.7*hash(vec2(fi,seed)));
     ember+=smoothstep(rad*0.04, 0.0, length(p-ep));
   }
-  vec3 col=mix(vec3(1.0,0.38,0.02), tint, 0.02);
-  col=mix(col, vec3(1.0,0.94,0.42), core);
-  col=mix(col, vec3(1.0,0.66,0.08), ring*0.9+pop*0.4);
-  col=mix(col, vec3(0.22,0.16,0.12), smoke*0.7);
-  col=mix(col, vec3(1.0,0.78,0.16), clamp(ember,0.0,1.0));
-  float a=(core*1.7+pop*0.95+ring*1.4+smoke*0.55+ember*1.8)*fade;
-  return vec4(col, clamp(a,0.0,0.84));
+  vec3 col=mix(vec3(1.0,0.86,0.42), tint, 0.18);
+  col=mix(col, vec3(1.0,0.96,0.78), core);
+  col=mix(col, vec3(1.0,0.78,0.28), ring*0.85+pop*0.25);
+  col=mix(col, vec3(0.28,0.26,0.24), smoke*0.78);
+  col=mix(col, vec3(1.0,0.7,0.22), clamp(ember,0.0,1.0));
+  // 中心鏤空，死亡剪影保持可讀；只留短促爆點、煙與餘燼。
+  float hole=smoothstep(0.0, 0.12, rr);
+  float a=(core*0.85*hole+pop*0.62*hole+ring*1.45+smoke*0.7+ember*1.7)*fade;
+  return vec4(col, clamp(a,0.0,0.78));
 }
 
 vec4 bossFx(vec2 p, float rad, float age, float seed, float fade, vec3 tint){
@@ -707,7 +709,7 @@ function collectBolts(){
         const g=targets[ti];
         const b=proj(g.z, g.x, 0.48);
         const pts=jagBolt(prev.x, prev.y, b.x, b.y, e.seed+ti*3.1, 20, 18*D());
-        bolts.push({pts, fade, w:Math.max(2.3, 3.5*D())});
+        bolts.push({pts, fade, w:Math.max(1.6, 2.2*D())});
         if(qn()>=2){
           const mid=10, mx=pts[mid*2], my=pts[mid*2+1];
           const bx=mx+Math.cos(e.seed+ti)*46*D(), by=my+Math.sin(e.seed*1.7+ti)*28*D();
@@ -727,7 +729,7 @@ function collectBolts(){
       const tg=foes[j]||{x:(j-2)*0.18, z:((G&&G.z)||16)+11};
       const top=proj(tg.z+1.2, tg.x+(j%2?0.08:-0.06), 5.4);
       const bot=proj(tg.z, tg.x, 0.25);
-      bolts.push({pts:jagBolt(top.x, top.y, bot.x, bot.y, u.seed+j*4.2, 22, 16*D()), fade, w:Math.max(2.4, 3.6*D())});
+      bolts.push({pts:jagBolt(top.x, top.y, bot.x, bot.y, u.seed+j*4.2, 22, 14*D()), fade, w:Math.max(1.7, 2.3*D())});
       if(qn()>=2){
         const mid=10, pts=bolts[bolts.length-1].pts;
         const mx=pts[mid*2], my=pts[mid*2+1];
@@ -748,7 +750,7 @@ function radiusOf(o, p){
   let rad=(o.r||60)*Math.max(0.42, p.s)*D()*(o.pow||1);
   const vw=ctx&&ctx.canvas? ctx.canvas.width/Math.max(1,D()) : 1280;
   const fit=Math.max(0.62, Math.min(1, vw/980));
-  const minR=o.ty===T.boss?158:o.ty===T.ult?214:o.ty===T.gateG||o.ty===T.gateB?78:o.ty===T.fire?(o.fly?36:64):o.ty===T.arcane?(o.fly?32:72):o.ty===T.bolt?44:o.ty===T.death?52:28;
+  const minR=o.ty===T.boss?158:o.ty===T.ult?214:o.ty===T.gateG||o.ty===T.gateB?78:o.ty===T.fire?(o.fly?36:70):o.ty===T.arcane?(o.fly?32:74):o.ty===T.bolt?44:o.ty===T.death?46:28;
   return Math.max(rad, minR*D()*fit*(o.fly?0.72:1));
 }
 
@@ -879,9 +881,9 @@ function initGL(host){
           gl.vertexAttribPointer(BS, 1, gl.FLOAT, false, 0, 0);
           gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
         };
-        drawBoltPass(5.1, [0.36, 0.12, 0.98], 0.34);
-        drawBoltPass(1.85, [0.14, 0.92, 1.0], 0.92);
-        drawBoltPass(0.48, [0.95, 0.99, 1.0], 1.0);
+        drawBoltPass(2.35, [0.42, 0.22, 0.98], 0.28);
+        drawBoltPass(1.05, [0.22, 0.94, 1.0], 0.95);
+        drawBoltPass(0.34, [0.96, 0.99, 1.0], 1.0);
       }
 
       if(SPARKS.length){
@@ -1097,14 +1099,14 @@ function drawFallback(list, bolts){
       }
     } else if(o.ty===T.death){
       ctx.globalCompositeOperation='source-over';
-      const dg=ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad*0.62);
-      dg.addColorStop(0, 'rgba(255,236,110,'+(0.98*fade*(1-age*0.2))+')');
-      dg.addColorStop(0.28, 'rgba(255,128,16,'+(0.78*fade)+')');
-      dg.addColorStop(1, 'rgba(190,42,4,0)');
-      ctx.fillStyle=dg; ctx.beginPath(); ctx.arc(p.x, p.y, rad*0.4*(1-age*0.16), 0, 7); ctx.fill();
-      ctx.strokeStyle='rgba(255,176,48,'+(0.9*fade)+')';
-      ctx.lineWidth=Math.max(1.6, 2.2*D());
-      ctx.beginPath(); ctx.arc(p.x, p.y, rad*(0.18+age*0.55), 0, 7); ctx.stroke();
+      const dg=ctx.createRadialGradient(p.x, p.y, rad*0.08, p.x, p.y, rad*0.42);
+      dg.addColorStop(0, 'rgba(255,246,210,'+(0.55*fade*(1-age*0.2))+')');
+      dg.addColorStop(0.4, 'rgba(255,176,64,'+(0.48*fade)+')');
+      dg.addColorStop(1, 'rgba(190,90,20,0)');
+      ctx.fillStyle=dg; ctx.beginPath(); ctx.arc(p.x, p.y, rad*0.32*(1-age*0.16), 0, 7); ctx.fill();
+      ctx.strokeStyle='rgba(255,214,120,'+(0.92*fade)+')';
+      ctx.lineWidth=Math.max(1.6, 2.1*D());
+      ctx.beginPath(); ctx.arc(p.x, p.y, rad*(0.18+age*0.52), 0, 7); ctx.stroke();
       ctx.fillStyle='rgba(54,46,42,'+(0.46*fade*Math.min(1,age*2.6))+')';
       ctx.beginPath(); ctx.ellipse(p.x, p.y-rad*(0.18+0.42*age), rad*0.32, rad*0.18, 0, 0, 7); ctx.fill();
       ctx.fillStyle='rgba(36,32,30,'+(0.28*fade*Math.min(1,age*2))+')';
@@ -1122,9 +1124,9 @@ function drawFallback(list, bolts){
   ctx.lineCap='round'; ctx.lineJoin='round';
   for(const b of bolts){
     ctx.lineJoin='miter'; ctx.lineCap='butt';
-    ctx.strokeStyle='rgba(78,36,230,'+(0.42*b.fade)+')'; ctx.lineWidth=(b.w||2)*3.4;
+    ctx.strokeStyle='rgba(92,48,230,'+(0.38*b.fade)+')'; ctx.lineWidth=(b.w||2)*2.2;
     ctx.beginPath(); ctx.moveTo(b.pts[0], b.pts[1]); for(let i=2;i<b.pts.length;i+=2) ctx.lineTo(b.pts[i], b.pts[i+1]); ctx.stroke();
-    ctx.strokeStyle='rgba(70,220,255,'+(0.95*b.fade)+')'; ctx.lineWidth=(b.w||2)*1.25;
+    ctx.strokeStyle='rgba(70,220,255,'+(0.95*b.fade)+')'; ctx.lineWidth=(b.w||2)*1.05;
     ctx.beginPath(); ctx.moveTo(b.pts[0], b.pts[1]); for(let i=2;i<b.pts.length;i+=2) ctx.lineTo(b.pts[i], b.pts[i+1]); ctx.stroke();
     ctx.strokeStyle='rgba(240,252,255,'+(0.98*b.fade)+')'; ctx.lineWidth=Math.max(1.2, (b.w||2)*0.4);
     ctx.stroke();
