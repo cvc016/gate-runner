@@ -8,7 +8,8 @@ button{touch-action:manipulation}
 .ov,#lvGrid,#guideList,#enBoard,#shopList,#credits div{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .ov{padding:calc(16px + env(safe-area-inset-top,0px)) calc(16px + var(--sar)) calc(16px + var(--sab)) calc(16px + var(--sal))}
 #hud,#abBar{left:calc(8px + var(--sal));right:calc(8px + var(--sar))}
-#abBar{top:calc(64px + var(--safe-area-inset-top))}
+#abBar{top:calc(52px + var(--safe-area-inset-top));padding-right:8px}
+@media (max-width:700px){#abBar{top:calc(52px + var(--safe-area-inset-top));padding-right:0}}
 #coach button{top:calc(64px + var(--safe-area-inset-top))}
 .qte-box{margin-bottom:calc(8vh + var(--sab))}
 #banner,#bAds,#bRestore,#bRevAd,#bPrivacy{display:none!important}

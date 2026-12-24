@@ -4,7 +4,7 @@
 const PRESETS = {
  mid: { total:1600, bossScale:1.6,
   hitstop:{start:0,end:120,scale:0.0}, slowmo:{start:120,end:450,from:0.35,to:1},
-  flashes:[{t:0,dur:90,a:0.85},{t:520,dur:80,a:0.6}],
+  flashes:[{t:0,dur:90,a:0.18},{t:520,dur:80,a:0.12}],
   shakes:[{t:0,dur:450,amp:10},{t:520,dur:350,amp:14}],
   chain:{start:120,count:4,interval:110,frames:'boom_a/',scaleFrom:1.4,scaleTo:1.8,sfx:['bd_explosion_small_1','bd_explosion_small_2']},
   final:{t:520,boom:'boom_b/',booms:1,boomScale:2.6,sfx:['bd_explosion_mid','bd_bass_thud','bd_shatter']},
@@ -15,7 +15,7 @@ const PRESETS = {
   victory:{t:800,sfx:'bd_victory_mid'}, punch:'bd_hitstop_punch' },
  final: { total:2800, bossScale:2.4,
   hitstop:{start:0,end:200,scale:0.0}, slowmo:{start:200,end:1100,from:0.25,to:1},
-  flashes:[{t:0,dur:120,a:1.0},{t:1200,dur:120,a:0.9},{t:1320,dur:80,a:0.4}],
+  flashes:[{t:0,dur:120,a:0.20},{t:1200,dur:120,a:0.16},{t:1320,dur:80,a:0.10}],
   shakes:[{t:0,dur:1200,amp:16},{t:1200,dur:500,amp:24}],
   chain:{start:200,count:9,interval:110,frames:'boom_a/',scaleFrom:1.3,scaleTo:2.4,sfx:['bd_explosion_small_1','bd_explosion_small_2','bd_explosion_small_3']},
   final:{t:1200,boom:'boom_b/',booms:3,boomScale:3.6,sfx:['bd_explosion_big','bd_bass_thud','bd_shatter','bd_shatter_rock']},
@@ -85,7 +85,8 @@ function coinPos(fx,c,t,boss,player,H,U){ const P=fx.P, t0=P.coins.burst+c.delay
   const e=easeInCubic(k); return {x:lerp(x,player.x,e),y:lerp(y,player.y-40*U,e)-Math.sin(k*Math.PI)*80*U,s:lerp(1,0.6,e)}; }
 // 螢幕層（不吃震屏）：白閃、「擊敗！」橫幅
 Fx.prototype.drawScreen=function(ctx,W,H,U,sub){ if(this.done) return; const P=this.P,t=this.t;
-  P.flashes.forEach(f=>{ const k=(t-f.t)/f.dur; if(k>=0&&k<1){ ctx.fillStyle=`rgba(255,255,255,${f.a*(1-easeOutCubic(k))})`; ctx.fillRect(0,0,W,H); } });
+  const vfxOn=root.VFXpro&&root.VFXpro.getQuality&&root.VFXpro.getQuality()!=='off';
+  if(!vfxOn) P.flashes.forEach(f=>{ const k=(t-f.t)/f.dur; if(k>=0&&k<1){ const a=Math.min(0.22,f.a)*(1-easeOutCubic(k)); const g=ctx.createRadialGradient(W*0.5,H*0.46,Math.min(W,H)*0.18,W*0.5,H*0.46,Math.max(W,H)*0.72); g.addColorStop(0,'rgba(255,168,72,0)'); g.addColorStop(1,`rgba(255,146,58,${a})`); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); } });
   const B=P.banner; if(t<B.start||t>=B.end) return;
   const s=t<B.popEnd?B.peak*easeOutBack((t-B.start)/(B.popEnd-B.start)):t<B.settleEnd?lerp(B.peak,1,easeOutCubic((t-B.popEnd)/(B.settleEnd-B.popEnd))):1+(B.pulse||0)*Math.sin((t-B.settleEnd)/120);
   const a=t>B.fadeStart?1-(t-B.fadeStart)/(B.end-B.fadeStart):1, bu=Math.min(U*1.0,W*0.92/660);
